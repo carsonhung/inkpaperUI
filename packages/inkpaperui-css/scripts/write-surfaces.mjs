@@ -13,6 +13,29 @@ const paperFill = `
 
 const tile = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
+/** Seamless noise in one colour, for grain a gradient cannot draw (veins, pores, fibre).
+    Alpha = clamp(slope × noise + intercept) × opacity, so a steep slope gives crisp specks
+    or veins and a shallow one gives soft clouds. `stitchTiles` keeps the tile edges invisible.
+    `layers` stacks more noise passes in the same tile, each with its own colour. */
+const noiseLayer = ({ id, freq, octaves = 3, type = 'fractalNoise', seed = 1, rgb, slope, intercept, opacity }) => {
+  const [r, g, b] = rgb.map((v) => +(v / 255).toFixed(3));
+  return {
+    filter: `<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="${type}" baseFrequency="${freq}" numOctaves="${octaves}" seed="${seed}" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} ${slope} 0 0 0 ${intercept}"/><feComponentTransfer><feFuncA type="linear" slope="${opacity}"/></feComponentTransfer></filter>`,
+    rect: `<rect width="100%" height="100%" filter="url(#${id})"/>`,
+  };
+};
+const grain = (w, h, ...layers) => {
+  const parts = layers.map((layer, i) => noiseLayer({ id: `n${i}`, ...layer }));
+  return tile(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${parts.map((p) => p.filter).join('')}</defs>${parts.map((p) => p.rect).join('')}</svg>`,
+  );
+};
+/** The three board fills from one tile: page, paper, and a slightly shaded deep paper. */
+const fills = (img, size, shade) => `
+    --ip-bg-page: ${img} 0 0 / ${size}, var(--color-ip-paper);
+    --ip-bg-paper: ${img} 0 0 / ${size}, var(--color-ip-paper);
+    --ip-bg-paper-deep: linear-gradient(${shade}, ${shade}), ${img} 0 0 / ${size}, var(--color-ip-paper-deep);`;
+
 /* Filled colour only. Strokes and dark flecks read as dirt or as lines through the type. */
 const oakTile = tile(`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="168" viewBox="0 0 280 168">
   <path fill="rgba(150,98,46,0.14)" d="M0 26c46-14 92 16 150 1s86-16 130 6v7c-44-18-96 12-150 0S52 20 0 36z"/>
@@ -137,6 +160,40 @@ const jiugongFill = `
     --ip-bg-paper: repeating-linear-gradient(to right, transparent 0 11px, rgba(176, 48, 42, 0.24) 11px 12px, transparent 12px 23px, rgba(176, 48, 42, 0.24) 23px 24px, transparent 24px 35px, rgba(168, 36, 32, 0.5) 35px 36px), repeating-linear-gradient(to bottom, transparent 0 11px, rgba(176, 48, 42, 0.24) 11px 12px, transparent 12px 23px, rgba(176, 48, 42, 0.24) 23px 24px, transparent 24px 35px, rgba(168, 36, 32, 0.5) 35px 36px), var(--color-ip-paper);
     --ip-bg-paper-deep: repeating-linear-gradient(to right, transparent 0 11px, rgba(176, 48, 42, 0.2) 11px 12px, transparent 12px 23px, rgba(176, 48, 42, 0.2) 23px 24px, transparent 24px 35px, rgba(168, 36, 32, 0.44) 35px 36px), repeating-linear-gradient(to bottom, transparent 0 11px, rgba(176, 48, 42, 0.2) 11px 12px, transparent 12px 23px, rgba(176, 48, 42, 0.2) 23px 24px, transparent 24px 35px, rgba(168, 36, 32, 0.44) 35px 36px), var(--color-ip-paper-deep);`;
 
+/* Dot grid: a bullet-journal sheet. Dots instead of lines, so nothing runs through the type. */
+const dotsFill = `
+    --ip-bg-page: radial-gradient(circle, rgba(96, 112, 140, 0.42) 0 1.1px, transparent 1.5px) 10px 10px / 20px 20px, var(--color-ip-paper);
+    --ip-bg-paper: radial-gradient(circle, rgba(96, 112, 140, 0.5) 0 1.1px, transparent 1.5px) 10px 10px / 20px 20px, var(--color-ip-paper);
+    --ip-bg-paper-deep: radial-gradient(circle, rgba(96, 112, 140, 0.46) 0 1.1px, transparent 1.5px) 10px 10px / 20px 20px, var(--color-ip-paper-deep);`;
+
+/* 米字格: a red box per character with a dashed cross and diagonals, for brush practice. */
+const miziTile = tile(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <g fill="none" stroke="rgb(176,48,42)">
+    <path d="M24 0v48M0 24h48M0 0l48 48M48 0L0 48" stroke-opacity="0.26" stroke-width="0.8" stroke-dasharray="2.5 2.5"/>
+    <path d="M0.5 0v48M0 0.5h48" stroke-opacity="0.5" stroke-width="1"/>
+  </g>
+</svg>`);
+const miziFill = fills(miziTile, '48px 48px', 'rgba(168, 36, 32, 0.03)');
+
+/* 原稿紙: rows of green squares, one character each, with a gap between rows for notes. */
+const gaozhiTile = tile(`<svg xmlns="http://www.w3.org/2000/svg" width="26" height="34" viewBox="0 0 26 34">
+  <path d="M0.5 4.5h26M0.5 30.5h26M0.5 4.5v26" fill="none" stroke="rgb(52,126,88)" stroke-opacity="0.42" stroke-width="1"/>
+</svg>`);
+const gaozhiFill = fills(gaozhiTile, '26px 34px', 'rgba(40, 100, 70, 0.03)');
+
+/* 和紙: long pale fibres caught in the sheet. Turbulence creases draw thin curling strands. */
+const washiFill = fills(
+  grain(
+    300,
+    300,
+    { freq: '0.008', octaves: 3, seed: 4, rgb: [170, 150, 110], slope: 2.4, intercept: -1.05, opacity: 0.12 },
+    { freq: '0.018', octaves: 2, type: 'turbulence', seed: 9, rgb: [255, 255, 255], slope: -16, intercept: 0.9, opacity: 0.85 },
+    { freq: '0.024', octaves: 2, type: 'turbulence', seed: 27, rgb: [176, 156, 118], slope: -18, intercept: 0.85, opacity: 0.2 },
+  ),
+  '300px 300px',
+  'rgba(120, 100, 60, 0.04)',
+);
+
 const vellumFill = `
     --ip-bg-page: radial-gradient(ellipse at 28% 36%, rgba(170, 130, 60, 0.1), transparent 60%) 0 0 / 220px 160px, radial-gradient(ellipse at 74% 68%, rgba(140, 100, 40, 0.08), transparent 58%) 50px 30px / 260px 180px, var(--color-ip-paper);
     --ip-bg-paper: radial-gradient(ellipse at 28% 36%, rgba(170, 130, 60, 0.13), transparent 60%) 0 0 / 220px 160px, radial-gradient(ellipse at 74% 68%, rgba(140, 100, 40, 0.1), transparent 58%) 50px 30px / 260px 180px, var(--color-ip-paper);
@@ -245,40 +302,77 @@ const windFill = `
     --ip-bg-paper: repeating-linear-gradient(102deg, transparent 0 34px, rgba(70, 90, 80, 0.09) 34px 58px, transparent 58px 96px), var(--color-ip-paper);
     --ip-bg-paper-deep: repeating-linear-gradient(102deg, transparent 0 34px, rgba(70, 90, 80, 0.1) 34px 58px, transparent 58px 96px), var(--color-ip-paper-deep);`;
 
-const earthFill = `
-    --ip-bg-page: radial-gradient(ellipse at 28% 40%, rgba(120, 80, 40, 0.1), transparent 62%) 0 0 / 180px 140px, radial-gradient(ellipse at 72% 68%, rgba(90, 60, 30, 0.08), transparent 58%) 40px 30px / 220px 160px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(ellipse at 28% 40%, rgba(120, 80, 40, 0.13), transparent 62%) 0 0 / 180px 140px, radial-gradient(ellipse at 72% 68%, rgba(90, 60, 30, 0.1), transparent 58%) 40px 30px / 220px 160px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(ellipse at 28% 40%, rgba(110, 70, 30, 0.14), transparent 62%) 0 0 / 180px 140px, var(--color-ip-paper-deep);`;
+/* Earth: dry soil, a loose mottle with grit and a few small pebbles. */
+const earthFill = fills(
+  grain(
+    240,
+    240,
+    { freq: '0.012', octaves: 4, seed: 19, rgb: [120, 80, 40], slope: 3, intercept: -1.3, opacity: 0.18 },
+    { freq: '0.7', octaves: 2, seed: 3, rgb: [96, 64, 32], slope: 11, intercept: -6.8, opacity: 0.2 },
+    { freq: '0.12', octaves: 1, seed: 8, rgb: [140, 100, 60], slope: 16, intercept: -11.4, opacity: 0.3 },
+  ),
+  '240px 240px',
+  'rgba(110, 70, 30, 0.04)',
+);
 
 const ruledFill = `
     --ip-bg-page: repeating-linear-gradient(to bottom, #fbf8f1 0 26px, #d4e2f0 26px 28px), var(--color-ip-paper);
     --ip-bg-paper: repeating-linear-gradient(to bottom, #f7f3ea 0 26px, #cfe0ef 26px 28px), var(--color-ip-paper);
     --ip-bg-paper-deep: repeating-linear-gradient(to bottom, #f0eadc 0 26px, #d4e2f0 26px 28px), var(--color-ip-paper-deep);`;
 
-const marbleFill = `
-    --ip-bg-page: radial-gradient(ellipse at 18% 22%, rgba(150, 160, 172, 0.2), transparent 34%), radial-gradient(ellipse at 72% 16%, rgba(168, 174, 182, 0.16), transparent 26%), radial-gradient(ellipse at 58% 78%, rgba(140, 150, 162, 0.18), transparent 40%), radial-gradient(ellipse at 88% 58%, rgba(160, 168, 176, 0.12), transparent 30%), var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(ellipse at 22% 30%, rgba(140, 150, 162, 0.22), transparent 36%), radial-gradient(ellipse at 76% 70%, rgba(150, 158, 168, 0.16), transparent 32%), var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(ellipse at 40% 40%, rgba(130, 140, 152, 0.16), transparent 46%), var(--color-ip-paper-deep);`;
+/* Marble: thin grey veins drifting on the diagonal over a soft cloud. */
+const marbleFill = fills(
+  grain(
+    360,
+    360,
+    { freq: '0.0028 0.0065', octaves: 3, type: 'turbulence', seed: 7, rgb: [118, 128, 142], slope: -6, intercept: 0.95, opacity: 0.3 },
+    { freq: '0.007', octaves: 3, seed: 3, rgb: [150, 160, 172], slope: 2.4, intercept: -1.05, opacity: 0.16 },
+  ),
+  '360px 360px',
+  'rgba(70, 80, 100, 0.04)',
+);
 
-const stoneFill = `
-    --ip-bg-page: radial-gradient(circle at 20% 30%, rgba(80, 78, 70, 0.1) 0 1px, transparent 1.6px) 0 0 / 8px 10px, radial-gradient(circle at 70% 60%, rgba(70, 68, 60, 0.08) 0 1px, transparent 1.4px) 3px 4px / 11px 9px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(circle at 20% 30%, rgba(80, 78, 70, 0.13) 0 1px, transparent 1.6px) 0 0 / 8px 10px, radial-gradient(circle at 70% 60%, rgba(70, 68, 60, 0.1) 0 1px, transparent 1.4px) 3px 4px / 11px 9px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(circle at 20% 30%, rgba(70, 68, 60, 0.14) 0 1px, transparent 1.6px) 0 0 / 8px 10px, var(--color-ip-paper-deep);`;
+/* Stone: mixed dark and light specks over a faint mottle, like granite at a distance. */
+const stoneFill = fills(
+  grain(
+    240,
+    240,
+    { freq: '0.012', octaves: 3, seed: 9, rgb: [110, 104, 94], slope: 3, intercept: -1.35, opacity: 0.14 },
+    { freq: '0.85', octaves: 2, seed: 2, rgb: [84, 80, 72], slope: 14, intercept: -8.7, opacity: 0.26 },
+    { freq: '0.4', octaves: 2, seed: 5, rgb: [255, 255, 255], slope: 10, intercept: -6.2, opacity: 0.55 },
+  ),
+  '240px 240px',
+  'rgba(70, 66, 60, 0.04)',
+);
 
 const ceramicFill = `
     --ip-bg-page: radial-gradient(ellipse at 28% 0%, rgba(255, 255, 255, 0.85), transparent 46%), linear-gradient(165deg, rgba(255, 255, 255, 0.45), transparent 42%), var(--color-ip-paper);
     --ip-bg-paper: radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, 0.8), transparent 48%), var(--color-ip-paper);
     --ip-bg-paper-deep: linear-gradient(165deg, #f7f4f0, #efeae3), var(--color-ip-paper-deep);`;
 
-const terracottaFill = `
-    --ip-bg-page: radial-gradient(ellipse at 30% 40%, rgba(160, 70, 40, 0.1), transparent 62%) 0 0 / 180px 140px, radial-gradient(ellipse at 74% 70%, rgba(140, 60, 30, 0.08), transparent 55%) 30px 20px / 200px 150px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(ellipse at 30% 40%, rgba(160, 70, 40, 0.13), transparent 62%) 0 0 / 180px 140px, radial-gradient(ellipse at 74% 70%, rgba(140, 60, 30, 0.1), transparent 55%) 30px 20px / 200px 150px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(ellipse at 40% 50%, rgba(140, 55, 28, 0.12), transparent 60%), var(--color-ip-paper-deep);`;
+/* Terracotta: a fired-clay mottle with fine grit. */
+const terracottaFill = fills(
+  grain(
+    240,
+    240,
+    { freq: '0.014', octaves: 4, seed: 4, rgb: [170, 76, 44], slope: 3, intercept: -1.3, opacity: 0.2 },
+    { freq: '0.75', octaves: 2, seed: 8, rgb: [150, 64, 36], slope: 12, intercept: -7.4, opacity: 0.22 },
+  ),
+  '240px 240px',
+  'rgba(140, 55, 28, 0.04)',
+);
 
-const corkFill = `
-    --ip-bg-page: radial-gradient(circle at 30% 40%, rgba(120, 80, 30, 0.14) 0 1.2px, transparent 2px) 0 0 / 7px 7px, radial-gradient(circle at 70% 60%, rgba(100, 70, 30, 0.1) 0 1px, transparent 1.6px) 3px 2px / 9px 8px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(circle at 30% 40%, rgba(120, 80, 30, 0.16) 0 1.2px, transparent 2px) 0 0 / 7px 7px, radial-gradient(circle at 70% 60%, rgba(100, 70, 30, 0.12) 0 1px, transparent 1.6px) 3px 2px / 9px 8px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(circle at 30% 40%, rgba(110, 70, 24, 0.16) 0 1.2px, transparent 2px) 0 0 / 7px 7px, var(--color-ip-paper-deep);`;
+/* Cork: packed granules with a few dark pits. */
+const corkFill = fills(
+  grain(
+    200,
+    200,
+    { freq: '0.16', octaves: 2, seed: 6, rgb: [150, 104, 50], slope: 7, intercept: -3.4, opacity: 0.16 },
+    { freq: '0.5', octaves: 2, seed: 11, rgb: [100, 66, 28], slope: 14, intercept: -8.9, opacity: 0.26 },
+  ),
+  '200px 200px',
+  'rgba(110, 70, 24, 0.05)',
+);
 
 const sandTile = tile(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="120" viewBox="0 0 220 120"><rect width="220" height="120" fill="#f7f0d8"/><path fill="#f3e6c0" d="M0 34c44-16 78 10 124-6s68-8 96 8v16c-32-12-70 10-116 2S48 46 0 54z"/><path fill="#efe0b4" d="M0 78c40-18 72 8 118-10s64 2 102 10v14c-40-10-78 12-122 2S46 86 0 96z"/><path fill="#f1e4ba" d="M0 108c50-12 86 8 132-6s58 2 88 8v10H0z"/></svg>`);
 
@@ -297,34 +391,68 @@ const denimFill = `
     --ip-bg-paper: repeating-linear-gradient(45deg, #eaf0f8 0 7px, #dce7f4 7px 9px), var(--color-ip-paper);
     --ip-bg-paper-deep: repeating-linear-gradient(45deg, #e4ecf6 0 7px, #d8e3f2 7px 9px), var(--color-ip-paper-deep);`;
 
-const leatherTile = tile(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="52" viewBox="0 0 72 52"><rect width="72" height="52" fill="#f4e8d8"/><ellipse cx="12" cy="12" rx="8" ry="6" fill="#efe0cc"/><ellipse cx="32" cy="10" rx="7" ry="5" fill="#f7eee2"/><ellipse cx="52" cy="14" rx="9" ry="6" fill="#ead8c2"/><ellipse cx="18" cy="32" rx="8" ry="6" fill="#f3e4d2"/><ellipse cx="40" cy="34" rx="9" ry="6" fill="#efe0cc"/><ellipse cx="60" cy="36" rx="7" ry="5" fill="#f6ebe0"/></svg>`);
-
 const wickerTile = tile(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="64" viewBox="0 0 120 64"><rect width="120" height="64" fill="#f7f0e2"/><rect y="8" width="120" height="16" fill="#f1e6d0"/><rect y="40" width="120" height="16" fill="#efe2cc"/><rect x="10" width="16" height="64" fill="#f4ead8"/><rect x="52" width="16" height="64" fill="#f0e4ce"/><rect x="94" width="16" height="64" fill="#f3e8d4"/></svg>`);
 
-const leatherFill = `
-    --ip-bg-page: ${leatherTile} 0 0 / 72px 52px;
-    --ip-bg-paper: ${leatherTile} 0 0 / 72px 52px;
-    --ip-bg-paper-deep: linear-gradient(rgba(110, 70, 30, 0.05), rgba(110, 70, 30, 0.05)), ${leatherTile} 0 0 / 72px 52px;`;
+/* Leather: a pebbled hide. The creases between pebbles are the dark part, kept faint. */
+const leatherFill = fills(
+  grain(
+    200,
+    200,
+    { freq: '0.16', octaves: 1, type: 'turbulence', seed: 3, rgb: [130, 84, 40], slope: -7, intercept: 1, opacity: 0.11 },
+    { freq: '0.01', octaves: 3, seed: 12, rgb: [150, 100, 50], slope: 2.5, intercept: -1.1, opacity: 0.14 },
+  ),
+  '200px 200px',
+  'rgba(110, 70, 30, 0.05)',
+);
 
-const feltFill = `
-    --ip-bg-page: radial-gradient(circle at 25% 35%, rgba(100, 80, 60, 0.07) 0 0.6px, transparent 1px) 0 0 / 6px 9px, radial-gradient(circle at 70% 60%, rgba(90, 70, 55, 0.05) 0 0.5px, transparent 0.9px) 3px 4px / 8px 7px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(circle at 25% 35%, rgba(100, 80, 60, 0.09) 0 0.6px, transparent 1px) 0 0 / 6px 9px, radial-gradient(circle at 70% 60%, rgba(90, 70, 55, 0.06) 0 0.5px, transparent 0.9px) 3px 4px / 8px 7px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(circle at 25% 35%, rgba(90, 70, 50, 0.1) 0 0.6px, transparent 1px) 0 0 / 6px 9px, var(--color-ip-paper-deep);`;
+/* Felt: a soft fuzz with no pattern to it. */
+const feltFill = fills(
+  grain(
+    200,
+    200,
+    { freq: '0.55', octaves: 3, seed: 13, rgb: [100, 82, 64], slope: 4, intercept: -1.9, opacity: 0.16 },
+    { freq: '0.02', octaves: 2, seed: 2, rgb: [110, 92, 74], slope: 2.2, intercept: -1, opacity: 0.08 },
+  ),
+  '200px 200px',
+  'rgba(90, 70, 50, 0.04)',
+);
 
-const concreteFill = `
-    --ip-bg-page: radial-gradient(circle at 30% 40%, #e3e5e7 0 1.1px, transparent 1.3px) 0 0 / 11px 13px, radial-gradient(circle at 75% 25%, #e7e9eb 0 0.7px, transparent 0.9px) 5px 6px / 15px 11px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(circle at 30% 40%, #e0e2e4 0 1.1px, transparent 1.3px) 0 0 / 11px 13px, radial-gradient(circle at 75% 25%, #e4e6e8 0 0.7px, transparent 0.9px) 5px 6px / 15px 11px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(circle at 30% 40%, #dfe1e3 0 1.1px, transparent 1.3px) 0 0 / 11px 13px, var(--color-ip-paper-deep);`;
+/* Concrete: cool grey with small dark pores and a little mottle from the pour. */
+const concreteFill = fills(
+  grain(
+    240,
+    240,
+    { freq: '0.015', octaves: 4, seed: 21, rgb: [120, 126, 132], slope: 3, intercept: -1.35, opacity: 0.13 },
+    { freq: '0.6', octaves: 2, seed: 4, rgb: [100, 106, 112], slope: 9, intercept: -5.2, opacity: 0.22 },
+    { freq: '0.22', octaves: 1, seed: 17, rgb: [70, 74, 80], slope: 16, intercept: -11.6, opacity: 0.4 },
+  ),
+  '240px 240px',
+  'rgba(60, 66, 72, 0.04)',
+);
 
-const plasterFill = `
-    --ip-bg-page: radial-gradient(ellipse at 28% 36%, rgba(120, 110, 100, 0.07), transparent 58%) 0 0 / 200px 150px, radial-gradient(ellipse at 74% 70%, rgba(140, 130, 118, 0.06), transparent 52%) 40px 20px / 220px 160px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(ellipse at 28% 36%, rgba(120, 110, 100, 0.09), transparent 58%) 0 0 / 200px 150px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(ellipse at 40% 50%, rgba(110, 100, 90, 0.08), transparent 55%), var(--color-ip-paper-deep);`;
+/* Plaster: wide trowel clouds, quieter than concrete. */
+const plasterFill = fills(
+  grain(
+    320,
+    320,
+    { freq: '0.006 0.01', octaves: 4, seed: 5, rgb: [130, 120, 108], slope: 2.6, intercept: -1.1, opacity: 0.14 },
+    { freq: '0.9', octaves: 1, seed: 9, rgb: [140, 130, 118], slope: 6, intercept: -3.2, opacity: 0.08 },
+  ),
+  '320px 320px',
+  'rgba(110, 100, 90, 0.04)',
+);
 
-const rustFill = `
-    --ip-bg-page: radial-gradient(ellipse at 22% 30%, rgba(180, 90, 40, 0.12), transparent 42%) 0 0 / 160px 120px, radial-gradient(ellipse at 72% 64%, rgba(160, 70, 30, 0.1), transparent 46%) 30px 20px / 180px 130px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(ellipse at 24% 34%, rgba(170, 80, 30, 0.14), transparent 44%) 0 0 / 160px 120px, radial-gradient(ellipse at 76% 68%, rgba(150, 60, 24, 0.1), transparent 46%) 30px 20px / 180px 130px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(ellipse at 40% 50%, rgba(150, 60, 24, 0.12), transparent 50%), var(--color-ip-paper-deep);`;
+/* Rust: orange blooms with fine pitting, all pale so the type still sits on top. */
+const rustFill = fills(
+  grain(
+    260,
+    260,
+    { freq: '0.018', octaves: 4, seed: 14, rgb: [196, 100, 44], slope: 4.5, intercept: -2.2, opacity: 0.26 },
+    { freq: '0.55', octaves: 2, seed: 6, rgb: [160, 70, 28], slope: 13, intercept: -8.2, opacity: 0.3 },
+  ),
+  '260px 260px',
+  'rgba(150, 60, 24, 0.04)',
+);
 
 const wickerFill = `
     --ip-bg-page: ${wickerTile} 0 0 / 120px 64px;
@@ -351,10 +479,18 @@ const canvasFill = `
     --ip-bg-paper: ${canvasTile} 0 0 / 24px 24px;
     --ip-bg-paper-deep: linear-gradient(rgba(90, 70, 40, 0.05), rgba(90, 70, 40, 0.05)), ${canvasTile} 0 0 / 24px 24px;`;
 
-const kraftFill = `
-    --ip-bg-page: radial-gradient(ellipse at 40% 45%, rgba(90, 55, 25, 0.1), transparent 65%) 0 0 / 180px 140px, radial-gradient(ellipse at 75% 30%, rgba(70, 40, 15, 0.08), transparent 60%) 40px 70px / 220px 160px, var(--color-ip-paper);
-    --ip-bg-paper: radial-gradient(ellipse at 40% 45%, rgba(90, 55, 25, 0.13), transparent 65%) 0 0 / 180px 140px, radial-gradient(ellipse at 75% 30%, rgba(70, 40, 15, 0.1), transparent 60%) 40px 70px / 220px 160px, var(--color-ip-paper);
-    --ip-bg-paper-deep: radial-gradient(ellipse at 40% 45%, rgba(90, 55, 25, 0.14), transparent 65%) 0 0 / 180px 140px, radial-gradient(ellipse at 75% 30%, rgba(70, 40, 15, 0.11), transparent 60%) 40px 70px / 220px 160px, var(--color-ip-paper-deep);`;
+/* Kraft wrap: long brown fibres running across the sheet over a mottle. */
+const kraftFill = fills(
+  grain(
+    280,
+    280,
+    { freq: '0.01', octaves: 3, seed: 2, rgb: [90, 55, 25], slope: 2.6, intercept: -1.1, opacity: 0.16 },
+    { freq: '0.07 0.45', octaves: 2, seed: 15, rgb: [80, 48, 20], slope: 16, intercept: -10.6, opacity: 0.2 },
+    { freq: '0.06 0.4', octaves: 2, seed: 23, rgb: [236, 218, 186], slope: 16, intercept: -10.6, opacity: 0.35 },
+  ),
+  '280px 280px',
+  'rgba(70, 40, 15, 0.04)',
+);
 
 
 const enc = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
@@ -683,6 +819,30 @@ const themes = `
   [data-ip-surface="jiugong"] {
     --color-ip-paper: #fff6f2;
     --color-ip-paper-deep: #f6e6e0;${jiugongFill}
+  }
+
+  /* Dot grid: cool dots every 20px on a clean sheet. */
+  [data-ip-surface="dots"] {
+    --color-ip-paper: #f7f6f2;
+    --color-ip-paper-deep: #ebe9e3;${dotsFill}
+  }
+
+  /* 米字格: one 48px box per character, with guides through the middle and corners. */
+  [data-ip-surface="mizi"] {
+    --color-ip-paper: #fff7f2;
+    --color-ip-paper-deep: #f6e7e0;${miziFill}
+  }
+
+  /* 原稿紙: green manuscript squares in rows. */
+  [data-ip-surface="gaozhi"] {
+    --color-ip-paper: #f7f8f1;
+    --color-ip-paper-deep: #e9ede0;${gaozhiFill}
+  }
+
+  /* 和紙: warm, soft and fibrous; lighter than kraft and rougher than xuan. */
+  [data-ip-surface="washi"] {
+    --color-ip-paper: #f5efe1;
+    --color-ip-paper-deep: #ebe2cf;${washiFill}
   }
 
   /* Vellum: a warmer, cloudier sheet than the notebook speckle. */
@@ -1376,9 +1536,9 @@ const inks = `
 const tokensPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'tokens.css');
 let css = readFileSync(tokensPath, 'utf8');
 
-const grain = css.indexOf('    /* Paper grain:');
+const oldGrain = css.indexOf('    /* Paper grain:');
 const surfaces = css.indexOf('    /* Surfaces:');
-const mark = grain >= 0 ? grain : surfaces;
+const mark = oldGrain >= 0 ? oldGrain : surfaces;
 if (mark < 0) throw new Error('surface block marker not found in tokens.css');
 
 const end = css.indexOf('    /* Pen marks used as masks', mark);
@@ -1393,5 +1553,6 @@ const lang = css.indexOf('  :lang(zh-Hans)');
 if (lang < 0) throw new Error(':lang(zh-Hans) not found');
 css = `${css.slice(0, lang)}${themes}\n${inks}\n${css.slice(lang)}`;
 
-writeFileSync(tokensPath, css);
+// Each run used to leave a few more blank lines where the old block was cut out.
+writeFileSync(tokensPath, css.replace(/\n{3,}/g, '\n\n'));
 console.log('Wrote quiet paper, wood and bamboo surfaces');
