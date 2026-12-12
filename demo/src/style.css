@@ -7,3 +7,58 @@
 @import "inkpaperui-icons";
 
 @source "../index.html";
+
+@layer components {
+  .demo-jump {
+    @apply sticky top-0 z-30 -mx-6 flex flex-col gap-3 bg-ip-paper/95 px-6 py-3 backdrop-blur-sm sm:flex-row sm:items-center;
+    border-bottom: 2px solid var(--color-ip-ink);
+  }
+
+  .demo-jump-search {
+    @apply relative flex w-full items-center sm:w-64 sm:shrink-0;
+  }
+
+  .demo-jump-search > .ip-icon {
+    @apply pointer-events-none absolute left-3 opacity-70;
+  }
+
+  .demo-jump-search > .ip-input {
+    @apply w-full pl-9;
+  }
+
+  .demo-jump-links {
+    @apply m-0 flex min-w-0 list-none gap-2 overflow-x-auto p-0 pb-1;
+  }
+
+  .demo-jump-links .ip-chip {
+    @apply shrink-0 whitespace-nowrap text-inherit no-underline;
+  }
+
+  main .ip-heading {
+    scroll-margin-top: 7rem;
+  }
+
+  .demo-section-head {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .demo-snippet {
+    @apply flex min-w-0 flex-col gap-2;
+  }
+
+  .demo-pre {
+    @apply m-0 max-h-96 overflow-auto rounded p-4 text-xs leading-relaxed;
+    background: var(--color-ip-ink);
+    color: var(--color-ip-paper);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  .demo-footer {
+    @apply mt-6 flex flex-col items-center gap-1 pt-6 text-center text-sm;
+    border-top: 2px solid var(--color-ip-ink);
+  }
+
+  .demo-footer a {
+    @apply underline underline-offset-2;
+  }
+}
