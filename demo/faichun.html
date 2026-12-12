@@ -35,8 +35,18 @@
               <button class="ip-tab" role="tab" aria-selected="true" data-format="strip" data-i18n="formatStrip">Strip</button>
               <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="diamond" data-i18n="formatDiamond">Diamond</button>
               <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="banner" data-i18n="formatBanner">Banner</button>
+              <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="hundred" data-i18n="formatHundred">100 福</button>
+              <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="card" data-i18n="formatCard">Calligraphy</button>
             </div>
           </div>
+
+          <label class="ip-field" data-hand-field hidden>
+            <span class="ip-field-label" data-i18n="hand">Hand</span>
+            <select class="ip-input" data-hand>
+              <option value="italic" data-i18n="handItalic">Italic</option>
+              <option value="blackletter" data-i18n="handBlackletter">Blackletter</option>
+            </select>
+          </label>
 
           <label class="ip-field">
             <span class="ip-field-label" data-i18n="phrase">Phrase</span>
@@ -68,7 +78,7 @@
             </label>
             <label class="ip-choice">
               <input class="ip-switch" type="checkbox" role="switch" checked data-grid />
-              <span data-i18n="grid">Show the 米 grid</span>
+              <span data-i18n="grid" data-grid-label>Show the 米 grid</span>
             </label>
           </div>
 
@@ -89,7 +99,6 @@
               <button class="ip-btn ip-btn-sm" type="button" data-export="ink">
                 <span class="ip-icon ip-icon-sm ip-i-image" aria-hidden="true"></span><span data-i18n="saveInk">Ink only</span>
               </button>
-              <button class="ip-btn ip-btn-sm" type="button" data-export="print" data-i18n="print">Print</button>
               <button class="ip-btn ip-btn-sm" type="button" data-export="share" hidden data-i18n="share">Share</button>
             </div>
             <p class="ip-hint m-0 text-xs" data-i18n="exportHint">Ink only has a clear background, for printing on your own red paper.</p>
@@ -104,6 +113,41 @@
             <canvas class="fc-layer" data-layer="guide" aria-hidden="true"></canvas>
             <canvas class="fc-layer fc-ink" data-layer="ink" role="img" data-i18n-label="canvasLabel" aria-label="Red paper to write on"></canvas>
           </div>
+
+          <section class="ip-card flex w-full max-w-xl flex-col gap-4" aria-labelledby="a4-title">
+            <div class="flex flex-col gap-1">
+              <h2 class="ip-heading m-0" id="a4-title" data-i18n="printA4">Print on A4 to write by hand</h2>
+              <p class="ip-hint m-0 text-sm" data-i18n="printIntro">Print copies with the guide on them, then write on them with a real brush or pen.</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-6">
+              <div class="flex flex-col gap-2">
+                <span class="ip-field-label" id="copies-label" data-i18n="copies">Copies</span>
+                <div class="ip-quantity" role="group" aria-labelledby="copies-label" data-copies>
+                  <button class="ip-quantity-btn" type="button" data-step="-1" data-i18n-label="fewer" aria-label="Fewer"></button>
+                  <input class="ip-quantity-value" type="number" inputmode="numeric" min="1" max="40" value="4" data-i18n-label="copies" aria-label="Copies" />
+                  <button class="ip-quantity-btn" type="button" data-step="1" data-i18n-label="more" aria-label="More"></button>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="ip-field-label" id="print-paper-label" data-i18n="printPaper">Background</span>
+                <div class="flex flex-wrap gap-2" role="group" aria-labelledby="print-paper-label" data-print-paper>
+                  <button class="ip-btn ip-btn-sm" type="button" aria-pressed="true" data-paper="red" data-i18n="paperRed">Print the red</button>
+                  <button class="ip-btn ip-btn-sm" type="button" aria-pressed="false" data-paper="white" data-i18n="paperPlain">No background</button>
+                </div>
+              </div>
+            </div>
+            <label class="ip-choice">
+              <input class="ip-switch" type="checkbox" role="switch" data-print-ink />
+              <span data-i18n="includeInk">Include what I wrote</span>
+            </label>
+            <p class="ip-hint m-0 text-sm" data-i18n="printNotes">No background saves ink: put red paper in the printer. The guide and grid follow the switches beside the sheet.</p>
+            <div class="flex flex-wrap items-center gap-4">
+              <button class="ip-btn ip-btn-primary" type="button" data-print-a4>
+                <span class="ip-icon ip-icon-sm ip-i-image" aria-hidden="true"></span><span data-i18n="printGo">Print on A4</span>
+              </button>
+              <p class="ip-hand m-0" role="status" data-print-summary></p>
+            </div>
+          </section>
         </section>
       </div>
 
@@ -121,7 +165,7 @@
         <span>Apache-2.0</span>
       </footer>
     </main>
-    <img class="fc-print" alt="" data-print-image />
+    <div class="fc-sheets" data-print-sheets></div>
     <script type="module" src="/src/faichun.ts"></script>
   </body>
 </html>
