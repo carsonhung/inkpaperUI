@@ -31,7 +31,7 @@ other boxed parts follow it.
 
 | Group | `data-ip-surface` |
 | --- | --- |
-| Paper | `paper`, `xuan`, `grid`, `jiugong`, `vellum`, `kraft`, `ruled` |
+| Paper | `paper`, `xuan`, `grid`, `jiugong`, `vellum`, `kraft`, `ruled`, `dots`, `mizi` (米字格), `gaozhi` (原稿紙), `washi` (和紙) |
 | Wood | `wood`, `pinewood`, `teak` |
 | Bamboo | `bamboo`, `mat`, `weave` |
 | Plastic | `gloss`, `matte`, `rib` |

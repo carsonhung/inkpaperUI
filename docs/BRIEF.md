@@ -49,7 +49,10 @@ its cross icon and its words, never by colour alone.
 
 **Surfaces.** Put `data-ip-surface` on `.ip-paper` (or a parent). They are grouped as paper
 (`paper` notebook, `xuan`, `grid` 格仔簿, `jiugong` 九宮格, `vellum`, `kraft`), wood (`wood` oak, `pinewood`, `teak`) and bamboo
-(`bamboo` slats, `mat`, `weave`), plastic (`gloss`, `matte`, `rib`), metal (`steel`, `brushed`, `silver`, `brass`, `bronze`, `gilt`), cloth (`linen`, `silk`, `canvas`) elements (`glass`, `fire`, `water`, `wind`, `earth`, `bricks`), stone (`marble`, `stone`, `ceramic`, `terracotta`) nature (`cork`, `sand`, `ice`, `snow`) and materials (`leather`, `concrete`, `plaster`, `rust`, `wicker`, `cardboard`). Paper also has `ruled`, and cloth has `denim` and `felt`. The grain stays behind the type.
+(`bamboo` slats, `mat`, `weave`), plastic (`gloss`, `matte`, `rib`), metal (`steel`, `brushed`, `silver`, `brass`, `bronze`, `gilt`), cloth (`linen`, `silk`, `canvas`) elements (`glass`, `fire`, `water`, `wind`, `earth`, `bricks`), stone (`marble`, `stone`, `ceramic`, `terracotta`) nature (`cork`, `sand`, `ice`, `snow`) and materials (`leather`, `concrete`, `plaster`, `rust`, `wicker`, `cardboard`). Paper also has `ruled`, `dots` (dot grid), `mizi` 米字格, `gaozhi` 原稿紙 and `washi` 和紙, and cloth has `denim` and `felt`. The grain stays behind the type.
+Grain a gradient cannot draw (marble veins, stone and concrete specks, cork, leather, felt, rust,
+terracotta, earth, kraft fibre, washi strands) is seamless SVG noise (`feTurbulence`, stitched
+tiles) in one colour at low alpha, made by `scripts/write-surfaces.mjs`.
 **Inks** are separate: `data-ip-ink="lamp|pine|oil|walnut|green"` on the same element. They differ
 in colour, weight and corner: lamp black is a hairline pen, pine soot (松煙) is a thick blue brush, 毛筆 is soot black with a
 stroke that swells and lifts, oil soot (油煙) is brick sepia, walnut is a heavy orange-brown cut

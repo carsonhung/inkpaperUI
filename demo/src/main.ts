@@ -56,6 +56,10 @@ const TEXT: Record<Locale, Record<string, string>> = {
     surfaceEarth: 'Earth',
     surfaceBricks: 'Bricks',
     surfaceRuled: 'Ruled',
+    surfaceDots: 'Dots',
+    surfaceMizi: 'Mizi',
+    surfaceGaozhi: 'Manuscript',
+    surfaceWashi: 'Washi',
     surfaceDenim: 'Denim',
     surfaceFelt: 'Felt',
     surfaceMarble: 'Marble',
@@ -387,6 +391,10 @@ const TEXT: Record<Locale, Record<string, string>> = {
     surfaceEarth: '土',
     surfaceBricks: '磚',
     surfaceRuled: '單行',
+    surfaceDots: '點格',
+    surfaceMizi: '米字格',
+    surfaceGaozhi: '原稿紙',
+    surfaceWashi: '和紙',
     surfaceDenim: '牛仔',
     surfaceFelt: '氈',
     surfaceMarble: '雲石',
@@ -718,6 +726,10 @@ const TEXT: Record<Locale, Record<string, string>> = {
     surfaceEarth: '土',
     surfaceBricks: '砖',
     surfaceRuled: '横线',
+    surfaceDots: '点格',
+    surfaceMizi: '米字格',
+    surfaceGaozhi: '原稿纸',
+    surfaceWashi: '和纸',
     surfaceDenim: '牛仔',
     surfaceFelt: '毡',
     surfaceMarble: '大理石',
@@ -1007,7 +1019,7 @@ const LOCALE_KEY = 'inkpaperui-demo-locale';
 const SURFACE_KEY = 'inkpaperui-demo-surface';
 const INK_KEY = 'inkpaperui-demo-ink';
 const LOCALES: Locale[] = ['en', 'zh-Hant', 'zh-Hans'];
-const SURFACES = ['paper', 'xuan', 'grid', 'jiugong', 'vellum', 'kraft', 'ruled', 'wood', 'pinewood', 'teak', 'bamboo', 'mat', 'weave', 'gloss', 'matte', 'rib', 'steel', 'brushed', 'silver', 'brass', 'bronze', 'gilt', 'linen', 'silk', 'canvas', 'denim', 'felt', 'glass', 'fire', 'water', 'wind', 'earth', 'bricks', 'marble', 'stone', 'ceramic', 'terracotta', 'cork', 'sand', 'ice', 'snow', 'leather', 'concrete', 'plaster', 'rust', 'wicker', 'cardboard'] as const;
+const SURFACES = ['paper', 'xuan', 'grid', 'jiugong', 'vellum', 'kraft', 'ruled', 'dots', 'mizi', 'gaozhi', 'washi', 'wood', 'pinewood', 'teak', 'bamboo', 'mat', 'weave', 'gloss', 'matte', 'rib', 'steel', 'brushed', 'silver', 'brass', 'bronze', 'gilt', 'linen', 'silk', 'canvas', 'denim', 'felt', 'glass', 'fire', 'water', 'wind', 'earth', 'bricks', 'marble', 'stone', 'ceramic', 'terracotta', 'cork', 'sand', 'ice', 'snow', 'leather', 'concrete', 'plaster', 'rust', 'wicker', 'cardboard'] as const;
 const INKS = ['lamp', 'pine', 'brush', 'oil', 'walnut', 'green', 'gold', 'silver', 'bronze', 'pastel', 'crayon', 'chalk', 'pencil', 'sketch', 'glass', 'fire', 'water', 'wind', 'earth', 'bricks', 'ruled', 'marble', 'stone', 'ceramic', 'terracotta', 'cork', 'sand', 'ice', 'denim', 'felt', 'leather', 'concrete', 'plaster', 'rust', 'wicker', 'cardboard', 'snow'] as const;
 type Surface = (typeof SURFACES)[number];
 type Ink = (typeof INKS)[number];
@@ -1022,6 +1034,10 @@ const SURFACE_INK: Record<Surface, Ink> = {
   jiugong: 'lamp',
   vellum: 'lamp',
   kraft: 'oil',
+  dots: 'lamp',
+  mizi: 'brush',
+  gaozhi: 'lamp',
+  washi: 'brush',
   wood: 'walnut',
   pinewood: 'lamp',
   teak: 'oil',
