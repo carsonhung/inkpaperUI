@@ -4,7 +4,8 @@ import { lightDismiss, quantity, sliderFill, tabs } from 'inkpaperui-utils';
    guide (米 grid and a faint phrase to trace) and the ink. Only paper and ink are saved. */
 
 type Locale = 'en' | 'zh-Hant' | 'zh-Hans';
-type Format = 'strip' | 'diamond' | 'banner' | 'hundred';
+type Format = 'strip' | 'diamond' | 'banner' | 'hundred' | 'card';
+type Hand = 'italic' | 'blackletter';
 type InkName = 'black' | 'gold';
 
 interface Phrase {
@@ -31,6 +32,15 @@ const PHRASES: Record<Format, Phrase[]> = {
     { hant: '財', hans: '财', en: 'Wealth' },
     { hant: '喜', hans: '喜', en: 'Joy' },
   ],
+  // 西洋書法: the English line is what you write; the Chinese is its meaning in the menu.
+  card: [
+    { hant: '新年快樂', hans: '新年快乐', en: 'Happy New Year' },
+    { hant: '好運', hans: '好运', en: 'Good Fortune' },
+    { hant: '興旺', hans: '兴旺', en: 'Prosperity' },
+    { hant: '健康快樂', hans: '健康快乐', en: 'Health & Joy' },
+    { hant: '平安', hans: '平安', en: 'Peace' },
+    { hant: '春', hans: '春', en: 'Spring' },
+  ],
   hundred: [
     { hant: '福', hans: '福', en: 'A hundred fortunes' },
     { hant: '壽', hans: '寿', en: 'A hundred long lives' },
@@ -55,6 +65,13 @@ const TEXT: Record<Locale, Record<string, string>> = {
     formatDiamond: 'Diamond',
     formatBanner: 'Banner',
     formatHundred: '100 福',
+    formatCard: 'Calligraphy',
+    hand: 'Hand',
+    handItalic: 'Italic',
+    handBlackletter: 'Blackletter',
+    ownWordsHintCard: 'Up to 24 letters',
+    printSummaryCard: '{perPage} per page · {pages} pages of A4 · x-height about {cm} cm',
+    printSummaryCardOne: '{perPage} per page · 1 page of A4 · x-height about {cm} cm',
     phrase: 'Phrase',
     ownWords: 'Or your own words',
     ownWordsHint: 'Up to 4 characters',
@@ -65,6 +82,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     size: 'Brush size',
     guide: 'Show the guide',
     grid: 'Show the 米 grid',
+    gridCard: 'Show the guide lines',
     undo: 'Undo',
     clear: 'New sheet',
     save: 'Save picture',
@@ -73,8 +91,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     print: 'Print',
     share: 'Share',
     exportHint: 'Ink only has a clear background, for printing on your own red paper.',
-    printA4: 'Print on A4 for brush writing',
-    printIntro: 'Print copies with the guide on them, then write on them with a real brush.',
+    printA4: 'Print on A4 to write by hand',
+    printIntro: 'Print copies with the guide on them, then write on them with a real brush or pen.',
     copies: 'Copies',
     fewer: 'Fewer',
     more: 'More',
@@ -107,6 +125,13 @@ const TEXT: Record<Locale, Record<string, string>> = {
     formatDiamond: '斗方',
     formatBanner: '橫批',
     formatHundred: '百福圖',
+    formatCard: '西洋書法',
+    hand: '字體',
+    handItalic: '意大利體',
+    handBlackletter: '哥德體',
+    ownWordsHintCard: '最多 24 個英文字母',
+    printSummaryCard: '每版 {perPage} 張 · 共 {pages} 版 A4 · 小寫字母高大約 {cm} 厘米',
+    printSummaryCardOne: '每版 {perPage} 張 · 共 1 版 A4 · 小寫字母高大約 {cm} 厘米',
     phrase: '吉祥話',
     ownWords: '或者自己寫',
     ownWordsHint: '最多四個字',
@@ -117,6 +142,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     size: '筆嘅大細',
     guide: '顯示字樣',
     grid: '顯示米字格',
+    gridCard: '顯示橫線',
     undo: '還原',
     clear: '換過張紙',
     save: '儲存圖片',
@@ -125,8 +151,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     print: '打印',
     share: '分享',
     exportHint: '「淨係墨」冇背景，可以印落你自己嘅紅紙度。',
-    printA4: '印 A4 用毛筆寫',
-    printIntro: '印幾份有字樣嘅揮春，再用真毛筆喺上面寫。',
+    printA4: '印 A4 親手寫',
+    printIntro: '印幾份有字樣嘅紙，再用真毛筆或者鋼筆喺上面寫。',
     copies: '份數',
     fewer: '少啲',
     more: '多啲',
@@ -159,6 +185,13 @@ const TEXT: Record<Locale, Record<string, string>> = {
     formatDiamond: '斗方',
     formatBanner: '横批',
     formatHundred: '百福图',
+    formatCard: '西洋书法',
+    hand: '字体',
+    handItalic: '意大利体',
+    handBlackletter: '哥特体',
+    ownWordsHintCard: '最多 24 个英文字母',
+    printSummaryCard: '每页 {perPage} 张 · 共 {pages} 页 A4 · 小写字母高约 {cm} 厘米',
+    printSummaryCardOne: '每页 {perPage} 张 · 共 1 页 A4 · 小写字母高约 {cm} 厘米',
     phrase: '吉祥话',
     ownWords: '或者自己写',
     ownWordsHint: '最多四个字',
@@ -169,6 +202,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     size: '笔的大小',
     guide: '显示字样',
     grid: '显示米字格',
+    gridCard: '显示横线',
     undo: '撤销',
     clear: '换一张纸',
     save: '保存图片',
@@ -177,8 +211,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     print: '打印',
     share: '分享',
     exportHint: '「只要墨迹」没有背景，可以打印在你自己的红纸上。',
-    printA4: '打印 A4 用毛笔写',
-    printIntro: '打印几份带字样的挥春，再用真毛笔在上面写。',
+    printA4: '打印 A4 亲手写',
+    printIntro: '打印几份带字样的纸，再用真毛笔或钢笔在上面写。',
     copies: '份数',
     fewer: '减少',
     more: '增加',
@@ -213,7 +247,19 @@ const DIAMOND = 1100;
 const INK_COLOUR: Record<InkName, string> = { black: '#171313', gold: '#f2c75c' };
 const HUNDRED = 10; // the 百福圖 is ten by ten
 const HUNDRED_CELL = 160;
+const CARD_WIDTH = 1740; // 西洋書法 card
+const CARD_HEIGHT = 560;
+const CARD_LETTERS = 24;
 const UNDO_LIMIT = 30;
+
+/**
+ * The two Western hands. x-height is measured in nib widths, as calligraphers rule their paper;
+ * the nib is held at a fixed angle, so the line is thick or thin by direction, not by pressure.
+ */
+const HANDS: Record<Hand, { font: string; nibsPerX: number; angle: number; slant: number }> = {
+  italic: { font: '400 100px Felipa', nibsPerX: 5, angle: 40, slant: 7 },
+  blackletter: { font: '600 100px "Grenze Gotisch"', nibsPerX: 4, angle: 35, slant: 0 },
+};
 const UNDO_BYTES = 160_000_000; // a big sheet keeps fewer undo steps
 
 const sheet = document.querySelector<HTMLElement>('[data-sheet]')!;
@@ -229,10 +275,14 @@ const guideToggle = document.querySelector<HTMLInputElement>('[data-guide]')!;
 const gridToggle = document.querySelector<HTMLInputElement>('[data-grid]')!;
 const undoButton = document.querySelector<HTMLButtonElement>('[data-undo]')!;
 const status = document.querySelector<HTMLElement>('[data-status]')!;
+const handField = document.querySelector<HTMLElement>('[data-hand-field]')!;
+const handSelect = document.querySelector<HTMLSelectElement>('[data-hand]')!;
+const gridLabel = document.querySelector<HTMLElement>('[data-grid-label]')!;
 
 let locale: Locale = 'en';
 let format: Format = 'strip';
 let inkName: InkName = 'black';
+let hand: Hand = 'italic';
 let undoStack: ImageData[] = [];
 let written = false;
 
@@ -244,8 +294,9 @@ const oneCharacter = (): boolean => format === 'diamond' || format === 'hundred'
 
 /** The characters to write: your own words if any, else the chosen phrase. */
 function words(): string[] {
-  const own = [...ownInput.value.replace(/\s/g, '')].slice(0, oneCharacter() ? 1 : 4);
   const phrase = PHRASES[format][Number(phraseSelect.value)] ?? PHRASES[format][0]!;
+  if (format === 'card') return [ownInput.value.trim().slice(0, CARD_LETTERS) || phrase.en];
+  const own = [...ownInput.value.replace(/\s/g, '')].slice(0, oneCharacter() ? 1 : 4);
   const chars = own.length ? own : [...script(phrase)];
   return format === 'hundred' ? Array<string>(HUNDRED * HUNDRED).fill(chars[0]!) : chars;
 }
@@ -259,6 +310,7 @@ function cells(count: number): { x: number; y: number; size: number }[] {
     const size = DIAMOND * 0.5;
     return [{ x: (DIAMOND - size) / 2, y: (DIAMOND - size) / 2, size }];
   }
+  if (format === 'card') return [{ x: MARGIN, y: MARGIN, size: CARD_HEIGHT - MARGIN * 2 }];
   if (format === 'hundred') {
     return Array.from({ length: HUNDRED * HUNDRED }, (_, i) => ({
       x: MARGIN + (i % HUNDRED) * HUNDRED_CELL,
@@ -274,6 +326,7 @@ function cells(count: number): { x: number; y: number; size: number }[] {
 
 function sheetSize(count: number): { width: number; height: number } {
   if (format === 'diamond') return { width: DIAMOND, height: DIAMOND };
+  if (format === 'card') return { width: CARD_WIDTH, height: CARD_HEIGHT };
   if (format === 'hundred') return { width: MARGIN * 2 + HUNDRED * HUNDRED_CELL, height: MARGIN * 2 + HUNDRED * HUNDRED_CELL };
   const long = MARGIN * 2 + count * CELL;
   const short = MARGIN * 2 + CELL;
@@ -372,8 +425,106 @@ async function drawGuide(): Promise<void> {
   await paintGuide(ctx, { guide: guideToggle.checked, grid: gridToggle.checked, look: 'screen' });
 }
 
+interface CardLayout {
+  font: string;
+  baseline: number;
+  ascender: number;
+  xHeight: number;
+  descender: number;
+  nib: number;
+}
+
+/** Last card layout drawn, so the pen knows its nib width. */
+let card: CardLayout | null = null;
+
+/** Fits the greeting across the card and reads the hand's ascender, x-height and descender. */
+function cardLayout(ctx: CanvasRenderingContext2D, text: string): CardLayout {
+  const { font, nibsPerX } = HANDS[hand];
+  ctx.save();
+  ctx.font = font;
+  const width = Math.max(1, ctx.measureText(text).width);
+  const ascender = ctx.measureText('hdlk').actualBoundingBoxAscent;
+  const xHeight = ctx.measureText('xzvw').actualBoundingBoxAscent;
+  const descender = ctx.measureText('pgqy').actualBoundingBoxDescent;
+  ctx.restore();
+  const room = CARD_HEIGHT - MARGIN * 2;
+  const scale = Math.min((CARD_WIDTH - MARGIN * 2 - 60) / width, room / (ascender + descender), 3.2);
+  const size = 100 * scale;
+  const top = MARGIN + (room - (ascender + descender) * scale) / 2;
+  return {
+    font: font.replace('100px', `${size.toFixed(1)}px`),
+    baseline: top + ascender * scale,
+    ascender: ascender * scale,
+    xHeight: xHeight * scale,
+    descender: descender * scale,
+    nib: (xHeight * scale) / nibsPerX,
+  };
+}
+
+/** 西洋書法 ruling: ascender, x-height, baseline and descender lines, slant lines for italic,
+ *  a ladder of nib widths at the left, and the greeting to trace. */
+async function paintCardGuide(ctx: CanvasRenderingContext2D, style: GuideStyle): Promise<void> {
+  const text = words()[0]!;
+  const colours = GUIDE_INK[style.look];
+  await document.fonts.load(HANDS[hand].font, text).catch(() => undefined);
+  const layout = cardLayout(ctx, text);
+  card = layout;
+  const { baseline, ascender, xHeight, descender, nib } = layout;
+  const left = MARGIN;
+  const right = CARD_WIDTH - MARGIN;
+  if (style.grid) {
+    ctx.strokeStyle = colours.grid;
+    const rule = (y: number, width: number, dash: number[]): void => {
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
+      ctx.stroke();
+    };
+    rule(baseline, 3, []);
+    rule(baseline - xHeight, 3, []);
+    rule(baseline - ascender, 1.5, [14, 10]);
+    rule(baseline + descender, 1.5, [14, 10]);
+    const slant = HANDS[hand].slant;
+    if (slant) {
+      // Slant lines keep the letters leaning together.
+      const rise = ascender + descender;
+      const lean = Math.tan((slant * Math.PI) / 180) * rise;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([6, 10]);
+      ctx.beginPath();
+      for (let x = left + 40; x + lean < right; x += xHeight * 1.4) {
+        ctx.moveTo(x, baseline + descender);
+        ctx.lineTo(x + lean, baseline - ascender);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // The nib ladder: squares one nib wide, stacked to show the x-height.
+    ctx.fillStyle = colours.grid;
+    for (let i = 0; i < HANDS[hand].nibsPerX; i++) {
+      ctx.fillRect(left * 0.15 + (i % 2) * nib, baseline - (i + 1) * nib, nib, nib);
+    }
+  }
+  if (style.guide) {
+    ctx.font = layout.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = style.look === 'screen' ? 'rgba(255, 228, 170, 0.28)' : colours.fill;
+    ctx.fillText(text, CARD_WIDTH / 2, baseline);
+    if (colours.outline) {
+      ctx.strokeStyle = colours.outline;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(text, CARD_WIDTH / 2, baseline);
+    }
+  }
+}
+
 /** The 米 grid and the phrase to trace, in sheet units. */
 async function paintGuide(ctx: CanvasRenderingContext2D, style: GuideStyle): Promise<void> {
+  if (format === 'card') return paintCardGuide(ctx, style);
   const chars = words();
   const boxes = cells(chars.length);
   const colours = GUIDE_INK[style.look];
@@ -479,7 +630,31 @@ interface Stroke {
 
 let stroke: Stroke | null = null;
 
-const baseWidth = (): number => cells(1)[0]!.size * 0.075 * (Number(sizeInput.value) / 100);
+const baseWidth = (): number =>
+  (format === 'card' ? (card?.nib ?? 24) : cells(1)[0]!.size * 0.075) * (Number(sizeInput.value) / 100);
+
+/**
+ * 西洋書法's broad nib: the flat edge stays at the hand's angle, so moving across it lays a wide
+ * band and moving along it a hairline. Each move fills the shape the edge sweeps.
+ */
+function nibSweep(x0: number, y0: number, x1: number, y1: number, width: number): void {
+  const angle = (HANDS[hand].angle * Math.PI) / 180;
+  const hx = (Math.cos(angle) * width) / 2;
+  const hy = (-Math.sin(angle) * width) / 2;
+  inkCtx.globalAlpha = 1;
+  inkCtx.beginPath();
+  inkCtx.moveTo(x0 - hx, y0 - hy);
+  inkCtx.lineTo(x0 + hx, y0 + hy);
+  inkCtx.lineTo(x1 + hx, y1 + hy);
+  inkCtx.lineTo(x1 - hx, y1 - hy);
+  inkCtx.closePath();
+  inkCtx.fill();
+  // A real nib still leaves a hairline when it moves along its own edge.
+  inkCtx.strokeStyle = inkCtx.fillStyle;
+  inkCtx.lineWidth = width * 0.07;
+  inkCtx.lineJoin = 'round';
+  inkCtx.stroke();
+}
 
 function toCanvas(event: PointerEvent): { x: number; y: number } {
   const rect = ink.getBoundingClientRect();
@@ -521,6 +696,11 @@ function drag(x: number, y: number, t: number, pressure: number, pen: boolean): 
   const dy = y - stroke.y;
   const distance = Math.hypot(dx, dy);
   if (distance < 0.5) return;
+  if (format === 'card') {
+    nibSweep(stroke.x, stroke.y, x, y, baseWidth());
+    stroke = { ...stroke, x, y, t };
+    return;
+  }
   const elapsed = Math.max(1, t - stroke.t);
   const speed = stroke.speed * 0.7 + (distance / elapsed) * 0.3;
   const press = pen && pressure > 0 ? 0.35 + pressure * 1.1 : 1;
@@ -553,6 +733,10 @@ function beginStroke(event: PointerEvent): void {
   const { x, y } = toCanvas(event);
   const width = baseWidth() * 0.85;
   stroke = { x, y, t: event.timeStamp, width, speed: 0, load: 1, angle: 0 };
+  if (format === 'card') {
+    nibSweep(x, y, x, y, baseWidth()); // the nib's edge where it lands
+    return;
+  }
   // 落筆: the brush touches down and the ink spreads a little.
   stamp(x, y, width * 0.9, 0);
 }
@@ -568,8 +752,8 @@ function moveStroke(event: PointerEvent): void {
 
 function endStroke(): void {
   if (!stroke) return;
-  // 出鋒: a quick stroke lifts off into a thin dry tip; a slow one just stops.
-  if (stroke.speed > 0.7) {
+  // 出鋒: a quick stroke lifts off into a thin dry tip; a slow one just stops. A nib just lifts.
+  if (format !== 'card' && stroke.speed > 0.7) {
     const length = stroke.width * Math.min(3, 1 + stroke.speed * 0.5);
     const steps = Math.ceil(length / 2);
     for (let i = 1; i <= steps; i++) {
@@ -601,14 +785,23 @@ function fillPhrases(): void {
     ...PHRASES[format].map((phrase, i) => {
       const option = document.createElement('option');
       option.value = String(i);
-      option.lang = locale === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant';
-      option.textContent = locale === 'en' ? `${phrase.hant} · ${phrase.en}` : script(phrase);
+      if (format === 'card') {
+        option.lang = 'en';
+        option.textContent = locale === 'en' ? phrase.en : `${phrase.en} · ${script(phrase)}`;
+      } else {
+        option.lang = locale === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant';
+        option.textContent = locale === 'en' ? `${phrase.hant} · ${phrase.en}` : script(phrase);
+      }
       return option;
     }),
   );
   if (chosen && Number(chosen) < PHRASES[format].length) phraseSelect.value = chosen;
-  ownInput.maxLength = oneCharacter() ? 1 : 4;
-  ownInput.placeholder = say(oneCharacter() ? 'ownWordsHintOne' : 'ownWordsHint');
+  ownInput.maxLength = format === 'card' ? CARD_LETTERS : oneCharacter() ? 1 : 4;
+  ownInput.placeholder = say(format === 'card' ? 'ownWordsHintCard' : oneCharacter() ? 'ownWordsHintOne' : 'ownWordsHint');
+  ownInput.lang = format === 'card' ? 'en' : locale === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant';
+  handField.hidden = format !== 'card';
+  gridLabel.dataset.i18n = format === 'card' ? 'gridCard' : 'grid';
+  gridLabel.textContent = say(gridLabel.dataset.i18n);
 }
 
 function setLocale(next: Locale): void {
@@ -617,7 +810,6 @@ function setLocale(next: Locale): void {
   document.documentElement.lang = next;
   for (const node of document.querySelectorAll<HTMLElement>('[data-i18n]')) node.textContent = text[node.dataset.i18n!] ?? node.textContent;
   for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-label]')) node.setAttribute('aria-label', text[node.dataset.i18nLabel!] ?? '');
-  ownInput.lang = next === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant';
   localStorage.setItem(LOCALE_KEY, next);
   fillPhrases();
   void drawGuide();
@@ -631,6 +823,8 @@ const langTabs = tabs(document.querySelector<HTMLElement>('[data-lang-tabs]')!, 
 tabs(document.querySelector<HTMLElement>('[data-formats]')!, (tab) => {
   const next = tab.dataset.format as Format;
   if (next === format) return;
+  // Chinese characters and English letters don't carry over between the two kinds of paper.
+  if ((next === 'card') !== (format === 'card')) ownInput.value = '';
   format = next;
   phraseSelect.value = '0';
   if (oneCharacter()) ownInput.value = [...ownInput.value].slice(0, 1).join('');
@@ -644,6 +838,10 @@ phraseSelect.addEventListener('change', () => {
 });
 ownInput.addEventListener('input', layout);
 guideToggle.addEventListener('change', () => void drawGuide());
+handSelect.addEventListener('change', () => {
+  hand = handSelect.value as Hand;
+  void drawGuide().then(showPrintPlan);
+});
 gridToggle.addEventListener('change', () => void drawGuide());
 
 sliderFill();
@@ -747,8 +945,8 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-export]
 const A4 = { width: 194, height: 280, gap: 4 }; // millimetres inside 8 mm page margins
 const PRINT_DPI = 300;
 // Millimetres per sheet unit: strip and banner characters come out 6 cm, the diamond's 6.9 cm,
-// and the 百福圖 fills one A4 page with 1.8 cm squares.
-const MM_PER_UNIT: Record<Format, number> = { strip: 0.15, banner: 0.15, diamond: 0.125, hundred: 0.11 };
+// the 百福圖 fills one A4 page with 1.8 cm squares, and four calligraphy cards share a page.
+const MM_PER_UNIT: Record<Format, number> = { strip: 0.15, banner: 0.15, diamond: 0.125, hundred: 0.11, card: 0.11 };
 
 const copiesInput = document.querySelector<HTMLInputElement>('[data-copies] input')!;
 const printInk = document.querySelector<HTMLInputElement>('[data-print-ink]')!;
@@ -768,13 +966,15 @@ function printPlan(): { width: number; height: number; rotate: boolean; perPage:
   const fit = (room: number, size: number): number => Math.max(1, Math.floor((room + A4.gap) / (size + A4.gap)));
   const perPage = fit(A4.width, width) * fit(A4.height, height);
   const copies = Math.min(40, Math.max(1, Math.round(Number(copiesInput.value) || 1)));
-  const cell = cells(words().length)[0]!.size;
-  return { width, height, rotate, perPage, copies, pages: Math.ceil(copies / perPage), cm: Math.round((cell * mm) / 10) };
+  // Chinese: the size of one character, to the centimetre. Calligraphy: the x-height, to the millimetre.
+  const cm = format === 'card' ? Math.round(((card?.xHeight ?? 100) * mm) / 1) / 10 : Math.round((cells(words().length)[0]!.size * mm) / 10);
+  return { width, height, rotate, perPage, copies, pages: Math.ceil(copies / perPage), cm };
 }
 
 function showPrintPlan(): void {
   const plan = printPlan();
-  printSummary.textContent = say(plan.pages === 1 ? 'printSummaryOne' : 'printSummary')
+  const key = `printSummary${format === 'card' ? 'Card' : ''}${plan.pages === 1 ? 'One' : ''}`;
+  printSummary.textContent = say(key)
     .replace('{perPage}', String(plan.perPage))
     .replace('{pages}', String(plan.pages))
     .replace('{cm}', String(plan.cm));

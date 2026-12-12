@@ -36,8 +36,17 @@
               <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="diamond" data-i18n="formatDiamond">Diamond</button>
               <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="banner" data-i18n="formatBanner">Banner</button>
               <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="hundred" data-i18n="formatHundred">100 福</button>
+              <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="card" data-i18n="formatCard">Calligraphy</button>
             </div>
           </div>
+
+          <label class="ip-field" data-hand-field hidden>
+            <span class="ip-field-label" data-i18n="hand">Hand</span>
+            <select class="ip-input" data-hand>
+              <option value="italic" data-i18n="handItalic">Italic</option>
+              <option value="blackletter" data-i18n="handBlackletter">Blackletter</option>
+            </select>
+          </label>
 
           <label class="ip-field">
             <span class="ip-field-label" data-i18n="phrase">Phrase</span>
@@ -69,7 +78,7 @@
             </label>
             <label class="ip-choice">
               <input class="ip-switch" type="checkbox" role="switch" checked data-grid />
-              <span data-i18n="grid">Show the 米 grid</span>
+              <span data-i18n="grid" data-grid-label>Show the 米 grid</span>
             </label>
           </div>
 
@@ -107,8 +116,8 @@
 
           <section class="ip-card flex w-full max-w-xl flex-col gap-4" aria-labelledby="a4-title">
             <div class="flex flex-col gap-1">
-              <h2 class="ip-heading m-0" id="a4-title" data-i18n="printA4">Print on A4 for brush writing</h2>
-              <p class="ip-hint m-0 text-sm" data-i18n="printIntro">Print copies with the guide on them, then write on them with a real brush.</p>
+              <h2 class="ip-heading m-0" id="a4-title" data-i18n="printA4">Print on A4 to write by hand</h2>
+              <p class="ip-hint m-0 text-sm" data-i18n="printIntro">Print copies with the guide on them, then write on them with a real brush or pen.</p>
             </div>
             <div class="flex flex-wrap items-end gap-6">
               <div class="flex flex-col gap-2">

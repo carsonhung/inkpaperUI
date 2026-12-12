@@ -2,6 +2,8 @@
 @import "@fontsource/patrick-hand";
 @import "@fontsource/lxgw-wenkai-tc";
 @import "@fontsource/ma-shan-zheng";
+@import "@fontsource/felipa";
+@import "@fontsource/grenze-gotisch/600.css";
 @import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
 @import "inkpaperui-css";
 @import "inkpaperui-icons";
@@ -20,6 +22,10 @@
 }
 
 .fc-sheet[data-format="banner"] {
+  width: 100%;
+}
+
+.fc-sheet[data-format="card"] {
   width: 100%;
 }
 
