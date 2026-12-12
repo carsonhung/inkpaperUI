@@ -1,10 +1,10 @@
-import { lightDismiss, sliderFill, tabs } from 'inkpaperui-utils';
+import { lightDismiss, quantity, sliderFill, tabs } from 'inkpaperui-utils';
 
 /* 寫揮春: a brush on red paper. Three stacked canvases: the paper (red with gold flecks), the
    guide (米 grid and a faint phrase to trace) and the ink. Only paper and ink are saved. */
 
 type Locale = 'en' | 'zh-Hant' | 'zh-Hans';
-type Format = 'strip' | 'diamond' | 'banner';
+type Format = 'strip' | 'diamond' | 'banner' | 'hundred';
 type InkName = 'black' | 'gold';
 
 interface Phrase {
@@ -31,6 +31,11 @@ const PHRASES: Record<Format, Phrase[]> = {
     { hant: '財', hans: '财', en: 'Wealth' },
     { hant: '喜', hans: '喜', en: 'Joy' },
   ],
+  hundred: [
+    { hant: '福', hans: '福', en: 'A hundred fortunes' },
+    { hant: '壽', hans: '寿', en: 'A hundred long lives' },
+    { hant: '春', hans: '春', en: 'A hundred springs' },
+  ],
   banner: [
     { hant: '吉祥如意', hans: '吉祥如意', en: 'Luck as you wish' },
     { hant: '新春大吉', hans: '新春大吉', en: 'Great luck this spring' },
@@ -49,6 +54,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     formatStrip: 'Strip',
     formatDiamond: 'Diamond',
     formatBanner: 'Banner',
+    formatHundred: '100 福',
     phrase: 'Phrase',
     ownWords: 'Or your own words',
     ownWordsHint: 'Up to 4 characters',
@@ -67,6 +73,19 @@ const TEXT: Record<Locale, Record<string, string>> = {
     print: 'Print',
     share: 'Share',
     exportHint: 'Ink only has a clear background, for printing on your own red paper.',
+    printA4: 'Print on A4 for brush writing',
+    printIntro: 'Print copies with the guide on them, then write on them with a real brush.',
+    copies: 'Copies',
+    fewer: 'Fewer',
+    more: 'More',
+    printPaper: 'Background',
+    paperRed: 'Print the red',
+    paperPlain: 'No background',
+    includeInk: 'Include what I wrote',
+    printNotes: 'No background saves ink: put red paper in the printer. The guide and grid follow the switches beside the sheet.',
+    printGo: 'Print on A4',
+    printSummary: '{perPage} per page · {pages} pages of A4 · characters about {cm} cm',
+    printSummaryOne: '{perPage} per page · 1 page of A4 · characters about {cm} cm',
     sheet: 'Red paper',
     canvasLabel: 'Red paper to write on',
     clearTitle: 'Start a new sheet?',
@@ -87,6 +106,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     formatStrip: '直條',
     formatDiamond: '斗方',
     formatBanner: '橫批',
+    formatHundred: '百福圖',
     phrase: '吉祥話',
     ownWords: '或者自己寫',
     ownWordsHint: '最多四個字',
@@ -105,6 +125,19 @@ const TEXT: Record<Locale, Record<string, string>> = {
     print: '打印',
     share: '分享',
     exportHint: '「淨係墨」冇背景，可以印落你自己嘅紅紙度。',
+    printA4: '印 A4 用毛筆寫',
+    printIntro: '印幾份有字樣嘅揮春，再用真毛筆喺上面寫。',
+    copies: '份數',
+    fewer: '少啲',
+    more: '多啲',
+    printPaper: '底色',
+    paperRed: '印埋紅色',
+    paperPlain: '唔印底色',
+    includeInk: '連埋我寫咗嘅字',
+    printNotes: '唔印底色可以慳墨：將紅紙放入打印機。字樣同米字格跟紙旁邊嘅開關。',
+    printGo: '印 A4',
+    printSummary: '每版 {perPage} 張 · 共 {pages} 版 A4 · 每個字大約 {cm} 厘米',
+    printSummaryOne: '每版 {perPage} 張 · 共 1 版 A4 · 每個字大約 {cm} 厘米',
     sheet: '紅紙',
     canvasLabel: '寫揮春嘅紅紙',
     clearTitle: '換過張新紙？',
@@ -125,6 +158,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     formatStrip: '直条',
     formatDiamond: '斗方',
     formatBanner: '横批',
+    formatHundred: '百福图',
     phrase: '吉祥话',
     ownWords: '或者自己写',
     ownWordsHint: '最多四个字',
@@ -143,6 +177,19 @@ const TEXT: Record<Locale, Record<string, string>> = {
     print: '打印',
     share: '分享',
     exportHint: '「只要墨迹」没有背景，可以打印在你自己的红纸上。',
+    printA4: '打印 A4 用毛笔写',
+    printIntro: '打印几份带字样的挥春，再用真毛笔在上面写。',
+    copies: '份数',
+    fewer: '减少',
+    more: '增加',
+    printPaper: '底色',
+    paperRed: '打印红底',
+    paperPlain: '不印底色',
+    includeInk: '连同我写的字',
+    printNotes: '不印底色可以省墨：把红纸放进打印机。字样和米字格跟随纸旁边的开关。',
+    printGo: '打印 A4',
+    printSummary: '每页 {perPage} 张 · 共 {pages} 页 A4 · 每个字约 {cm} 厘米',
+    printSummaryOne: '每页 {perPage} 张 · 共 1 页 A4 · 每个字约 {cm} 厘米',
     sheet: '红纸',
     canvasLabel: '写挥春的红纸',
     clearTitle: '换一张新纸？',
@@ -164,7 +211,10 @@ const CELL = 400;
 const MARGIN = 70;
 const DIAMOND = 1100;
 const INK_COLOUR: Record<InkName, string> = { black: '#171313', gold: '#f2c75c' };
+const HUNDRED = 10; // the 百福圖 is ten by ten
+const HUNDRED_CELL = 160;
 const UNDO_LIMIT = 30;
+const UNDO_BYTES = 160_000_000; // a big sheet keeps fewer undo steps
 
 const sheet = document.querySelector<HTMLElement>('[data-sheet]')!;
 const paper = document.querySelector<HTMLCanvasElement>('[data-layer="paper"]')!;
@@ -189,19 +239,32 @@ let written = false;
 const say = (key: string): string => TEXT[locale][key] ?? key;
 const script = (phrase: Phrase): string => (locale === 'zh-Hans' ? phrase.hans : phrase.hant);
 
+/** Papers that hold a single character (the 百福圖 repeats it a hundred times). */
+const oneCharacter = (): boolean => format === 'diamond' || format === 'hundred';
+
 /** The characters to write: your own words if any, else the chosen phrase. */
 function words(): string[] {
-  const own = [...ownInput.value.replace(/\s/g, '')].slice(0, format === 'diamond' ? 1 : 4);
-  if (own.length) return own;
+  const own = [...ownInput.value.replace(/\s/g, '')].slice(0, oneCharacter() ? 1 : 4);
   const phrase = PHRASES[format][Number(phraseSelect.value)] ?? PHRASES[format][0]!;
-  return [...script(phrase)];
+  const chars = own.length ? own : [...script(phrase)];
+  return format === 'hundred' ? Array<string>(HUNDRED * HUNDRED).fill(chars[0]!) : chars;
 }
+
+/** A name for files and the share sheet: 百福圖 for the grid, else the words themselves. */
+const title = (): string => (format === 'hundred' ? `百${words()[0]}圖` : words().join(''));
 
 /** Top-left corner and size of each character cell, in canvas pixels. */
 function cells(count: number): { x: number; y: number; size: number }[] {
   if (format === 'diamond') {
     const size = DIAMOND * 0.5;
     return [{ x: (DIAMOND - size) / 2, y: (DIAMOND - size) / 2, size }];
+  }
+  if (format === 'hundred') {
+    return Array.from({ length: HUNDRED * HUNDRED }, (_, i) => ({
+      x: MARGIN + (i % HUNDRED) * HUNDRED_CELL,
+      y: MARGIN + Math.floor(i / HUNDRED) * HUNDRED_CELL,
+      size: HUNDRED_CELL,
+    }));
   }
   return Array.from({ length: count }, (_, i) => {
     const along = MARGIN + i * CELL;
@@ -211,6 +274,7 @@ function cells(count: number): { x: number; y: number; size: number }[] {
 
 function sheetSize(count: number): { width: number; height: number } {
   if (format === 'diamond') return { width: DIAMOND, height: DIAMOND };
+  if (format === 'hundred') return { width: MARGIN * 2 + HUNDRED * HUNDRED_CELL, height: MARGIN * 2 + HUNDRED * HUNDRED_CELL };
   const long = MARGIN * 2 + count * CELL;
   const short = MARGIN * 2 + CELL;
   return format === 'strip' ? { width: short, height: long } : { width: long, height: short };
@@ -240,9 +304,13 @@ function seeded(seed: number): () => number {
 }
 
 function drawPaper(): void {
-  const { width, height } = paper;
   const ctx = paper.getContext('2d')!;
-  ctx.clearRect(0, 0, width, height);
+  ctx.clearRect(0, 0, paper.width, paper.height);
+  paintPaper(ctx, paper.width, paper.height);
+}
+
+/** Red paper with fibres and gold flecks, in sheet units (the caller may have scaled ctx). */
+function paintPaper(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   ctx.save();
   paperPath(ctx, width, height);
   ctx.clip();
@@ -285,41 +353,70 @@ function drawPaper(): void {
   ctx.restore();
 }
 
+interface GuideStyle {
+  guide: boolean;
+  grid: boolean;
+  /** 'screen' is a faint fill to write over; 'red' and 'white' are outlines (雙鉤) for paper. */
+  look: 'screen' | 'red' | 'white';
+}
+
+const GUIDE_INK: Record<GuideStyle['look'], { grid: string; fill: string; outline: string }> = {
+  screen: { grid: 'rgba(244, 205, 120, 0.42)', fill: 'rgba(255, 228, 170, 0.24)', outline: '' },
+  red: { grid: 'rgba(244, 205, 120, 0.6)', fill: 'rgba(255, 228, 170, 0.12)', outline: 'rgba(255, 226, 160, 0.8)' },
+  white: { grid: 'rgba(160, 40, 40, 0.45)', fill: 'rgba(160, 40, 40, 0.06)', outline: 'rgba(160, 40, 40, 0.7)' },
+};
+
 async function drawGuide(): Promise<void> {
-  const { width, height } = guide;
   const ctx = guide.getContext('2d')!;
+  ctx.clearRect(0, 0, guide.width, guide.height);
+  await paintGuide(ctx, { guide: guideToggle.checked, grid: gridToggle.checked, look: 'screen' });
+}
+
+/** The 米 grid and the phrase to trace, in sheet units. */
+async function paintGuide(ctx: CanvasRenderingContext2D, style: GuideStyle): Promise<void> {
   const chars = words();
   const boxes = cells(chars.length);
+  const colours = GUIDE_INK[style.look];
   const font = `${Math.round(boxes[0]!.size * 0.82)}px "Ma Shan Zheng", "LXGW WenKai TC", serif`;
-  if (guideToggle.checked) await document.fonts.load(font, chars.join('')).catch(() => undefined);
-  ctx.clearRect(0, 0, width, height);
+  if (style.guide) await document.fonts.load(font, chars.join('')).catch(() => undefined);
   for (const [i, box] of boxes.entries()) {
-    if (gridToggle.checked) {
-      ctx.strokeStyle = 'rgba(244, 205, 120, 0.42)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([]);
-      ctx.strokeRect(box.x + 8, box.y + 8, box.size - 16, box.size - 16);
-      ctx.setLineDash([10, 10]);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
+    // Line widths, insets and dashes follow the cell, so the 百福圖's small squares stay light.
+    const line = box.size / 200;
+    if (style.grid) {
       const { x, y, size } = box;
-      ctx.moveTo(x + 8, y + 8);
-      ctx.lineTo(x + size - 8, y + size - 8);
-      ctx.moveTo(x + size - 8, y + 8);
-      ctx.lineTo(x + 8, y + size - 8);
-      ctx.moveTo(x + size / 2, y + 8);
-      ctx.lineTo(x + size / 2, y + size - 8);
-      ctx.moveTo(x + 8, y + size / 2);
-      ctx.lineTo(x + size - 8, y + size / 2);
+      const inset = size * 0.02;
+      ctx.strokeStyle = colours.grid;
+      ctx.lineWidth = line;
+      ctx.setLineDash([]);
+      ctx.strokeRect(x + inset, y + inset, size - inset * 2, size - inset * 2);
+      ctx.setLineDash([size * 0.025, size * 0.025]);
+      ctx.lineWidth = line * 0.75;
+      ctx.beginPath();
+      ctx.moveTo(x + inset, y + inset);
+      ctx.lineTo(x + size - inset, y + size - inset);
+      ctx.moveTo(x + size - inset, y + inset);
+      ctx.lineTo(x + inset, y + size - inset);
+      ctx.moveTo(x + size / 2, y + inset);
+      ctx.lineTo(x + size / 2, y + size - inset);
+      ctx.moveTo(x + inset, y + size / 2);
+      ctx.lineTo(x + size - inset, y + size / 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    if (guideToggle.checked) {
+    if (style.guide) {
+      const x = box.x + box.size / 2;
+      const y = box.y + box.size / 2 + box.size * 0.03;
       ctx.font = font;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(255, 228, 170, 0.24)';
-      ctx.fillText(chars[i]!, box.x + box.size / 2, box.y + box.size / 2 + box.size * 0.03);
+      ctx.fillStyle = colours.fill;
+      ctx.fillText(chars[i]!, x, y);
+      if (colours.outline) {
+        ctx.strokeStyle = colours.outline;
+        ctx.lineWidth = line * 1.25;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(chars[i]!, x, y);
+      }
     }
   }
 }
@@ -343,6 +440,7 @@ function layout(): void {
     drawPaper();
   }
   void drawGuide();
+  showPrintPlan();
 }
 
 /* ---------- The brush ---------- */
@@ -381,7 +479,7 @@ interface Stroke {
 
 let stroke: Stroke | null = null;
 
-const baseWidth = (): number => (format === 'diamond' ? DIAMOND * 0.5 : CELL) * 0.075 * (Number(sizeInput.value) / 100);
+const baseWidth = (): number => cells(1)[0]!.size * 0.075 * (Number(sizeInput.value) / 100);
 
 function toCanvas(event: PointerEvent): { x: number; y: number } {
   const rect = ink.getBoundingClientRect();
@@ -443,7 +541,8 @@ function beginStroke(event: PointerEvent): void {
   event.preventDefault();
   ink.setPointerCapture(event.pointerId);
   undoStack.push(inkCtx.getImageData(0, 0, ink.width, ink.height));
-  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  const limit = Math.max(5, Math.min(UNDO_LIMIT, Math.floor(UNDO_BYTES / (ink.width * ink.height * 4))));
+  while (undoStack.length > limit) undoStack.shift();
   undoButton.disabled = false;
   written = true;
   status.textContent = '';
@@ -508,8 +607,8 @@ function fillPhrases(): void {
     }),
   );
   if (chosen && Number(chosen) < PHRASES[format].length) phraseSelect.value = chosen;
-  ownInput.maxLength = format === 'diamond' ? 1 : 4;
-  ownInput.placeholder = say(format === 'diamond' ? 'ownWordsHintOne' : 'ownWordsHint');
+  ownInput.maxLength = oneCharacter() ? 1 : 4;
+  ownInput.placeholder = say(oneCharacter() ? 'ownWordsHintOne' : 'ownWordsHint');
 }
 
 function setLocale(next: Locale): void {
@@ -522,6 +621,7 @@ function setLocale(next: Locale): void {
   localStorage.setItem(LOCALE_KEY, next);
   fillPhrases();
   void drawGuide();
+  showPrintPlan();
 }
 
 const langTabs = tabs(document.querySelector<HTMLElement>('[data-lang-tabs]')!, (tab) => {
@@ -533,7 +633,7 @@ tabs(document.querySelector<HTMLElement>('[data-formats]')!, (tab) => {
   if (next === format) return;
   format = next;
   phraseSelect.value = '0';
-  if (format === 'diamond') ownInput.value = [...ownInput.value].slice(0, 1).join('');
+  if (oneCharacter()) ownInput.value = [...ownInput.value].slice(0, 1).join('');
   fillPhrases();
   layout();
 });
@@ -596,7 +696,7 @@ function render(withPaper: boolean): Promise<Blob | null> {
   return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
 }
 
-const fileName = (suffix = ''): string => `揮春-${words().join('')}${suffix}.png`;
+const fileName = (suffix = ''): string => `揮春-${title()}${suffix}.png`;
 
 function download(blob: Blob, name: string): void {
   const link = document.createElement('a');
@@ -605,12 +705,6 @@ function download(blob: Blob, name: string): void {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-
-const printImage = document.querySelector<HTMLImageElement>('[data-print-image]')!;
-window.addEventListener('afterprint', () => {
-  URL.revokeObjectURL(printImage.src);
-  printImage.removeAttribute('src');
-});
 
 const shareButton = document.querySelector<HTMLButtonElement>('[data-export="share"]')!;
 const probe = new File([new Blob()], 'probe.png', { type: 'image/png' });
@@ -627,18 +721,11 @@ const EXPORTS: Record<string, () => Promise<void>> = {
     if (blob) download(blob, fileName('-ink'));
     status.textContent = say('saved');
   },
-  print: async () => {
-    const blob = await render(true);
-    if (!blob) return;
-    printImage.src = URL.createObjectURL(blob);
-    await printImage.decode().catch(() => undefined);
-    window.print();
-  },
   share: async () => {
     const blob = await render(true);
     if (!blob) return;
     try {
-      await navigator.share({ files: [new File([blob], fileName(), { type: 'image/png' })], title: words().join('') });
+      await navigator.share({ files: [new File([blob], fileName(), { type: 'image/png' })], title: title() });
     } catch (error) {
       if ((error as DOMException).name !== 'AbortError') console.error('[faichun] share failed', error);
     }
@@ -652,6 +739,117 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-export]
       return;
     }
     void EXPORTS[button.dataset.export!]?.();
+  });
+}
+
+/* ---------- Print on A4 ---------- */
+
+const A4 = { width: 194, height: 280, gap: 4 }; // millimetres inside 8 mm page margins
+const PRINT_DPI = 300;
+// Millimetres per sheet unit: strip and banner characters come out 6 cm, the diamond's 6.9 cm,
+// and the 百福圖 fills one A4 page with 1.8 cm squares.
+const MM_PER_UNIT: Record<Format, number> = { strip: 0.15, banner: 0.15, diamond: 0.125, hundred: 0.11 };
+
+const copiesInput = document.querySelector<HTMLInputElement>('[data-copies] input')!;
+const printInk = document.querySelector<HTMLInputElement>('[data-print-ink]')!;
+const printSummary = document.querySelector<HTMLElement>('[data-print-summary]')!;
+const printSheets = document.querySelector<HTMLElement>('[data-print-sheets]')!;
+let printPaper: 'red' | 'white' = 'red';
+
+/** How one copy sits on A4: its size in mm, whether it is turned on its side, and how many fit. */
+function printPlan(): { width: number; height: number; rotate: boolean; perPage: number; copies: number; pages: number; cm: number } {
+  const units = sheetSize(words().length);
+  const mm = MM_PER_UNIT[format];
+  let width = units.width * mm;
+  let height = units.height * mm;
+  // A banner is too wide for portrait A4, so it prints standing up; turn the paper to read it.
+  const rotate = width > A4.width;
+  if (rotate) [width, height] = [height, width];
+  const fit = (room: number, size: number): number => Math.max(1, Math.floor((room + A4.gap) / (size + A4.gap)));
+  const perPage = fit(A4.width, width) * fit(A4.height, height);
+  const copies = Math.min(40, Math.max(1, Math.round(Number(copiesInput.value) || 1)));
+  const cell = cells(words().length)[0]!.size;
+  return { width, height, rotate, perPage, copies, pages: Math.ceil(copies / perPage), cm: Math.round((cell * mm) / 10) };
+}
+
+function showPrintPlan(): void {
+  const plan = printPlan();
+  printSummary.textContent = say(plan.pages === 1 ? 'printSummaryOne' : 'printSummary')
+    .replace('{perPage}', String(plan.perPage))
+    .replace('{pages}', String(plan.pages))
+    .replace('{cm}', String(plan.cm));
+}
+
+/** One copy at print resolution: paper (or a dashed cut line), the guide, and the ink if wanted. */
+async function renderCopy(plan: ReturnType<typeof printPlan>): Promise<Blob | null> {
+  const units = sheetSize(words().length);
+  const scale = (MM_PER_UNIT[format] * PRINT_DPI) / 25.4;
+  const out = document.createElement('canvas');
+  out.width = Math.round(plan.width * (PRINT_DPI / 25.4));
+  out.height = Math.round(plan.height * (PRINT_DPI / 25.4));
+  const ctx = out.getContext('2d')!;
+  if (plan.rotate) {
+    ctx.translate(out.width, 0);
+    ctx.rotate(Math.PI / 2);
+  }
+  ctx.scale(scale, scale);
+  if (printPaper === 'red') {
+    paintPaper(ctx, units.width, units.height);
+  } else {
+    ctx.save();
+    paperPath(ctx, units.width, units.height);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 10]);
+    ctx.stroke();
+    ctx.restore();
+  }
+  await paintGuide(ctx, { guide: guideToggle.checked, grid: gridToggle.checked, look: printPaper });
+  if (printInk.checked) ctx.drawImage(ink, 0, 0);
+  return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+}
+
+function clearPrint(): void {
+  const img = printSheets.querySelector('img');
+  if (img) URL.revokeObjectURL(img.src);
+  printSheets.replaceChildren();
+}
+window.addEventListener('afterprint', clearPrint);
+
+document.querySelector('[data-print-a4]')!.addEventListener('click', async () => {
+  const plan = printPlan();
+  const blob = await renderCopy(plan);
+  if (!blob) return;
+  clearPrint();
+  const url = URL.createObjectURL(blob);
+  const images: HTMLImageElement[] = [];
+  for (let page = 0; page < plan.pages; page++) {
+    const sheetOfPaper = document.createElement('div');
+    sheetOfPaper.className = 'fc-page';
+    const onThisPage = Math.min(plan.perPage, plan.copies - page * plan.perPage);
+    for (let i = 0; i < onThisPage; i++) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.style.width = `${plan.width}mm`;
+      img.style.height = `${plan.height}mm`;
+      images.push(img);
+      sheetOfPaper.append(img);
+    }
+    printSheets.append(sheetOfPaper);
+  }
+  await Promise.all(images.map((img) => img.decode().catch(() => undefined)));
+  window.print();
+});
+
+quantity(document.querySelector<HTMLElement>('[data-copies]')!);
+copiesInput.addEventListener('input', showPrintPlan);
+copiesInput.addEventListener('change', showPrintPlan);
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copies] [data-step]')) button.addEventListener('click', showPrintPlan);
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-print-paper] [data-paper]')) {
+  button.addEventListener('click', () => {
+    printPaper = button.dataset.paper as 'red' | 'white';
+    for (const other of document.querySelectorAll('[data-print-paper] [data-paper]')) other.setAttribute('aria-pressed', String(other === button));
   });
 }
 

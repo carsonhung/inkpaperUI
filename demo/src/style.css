@@ -23,6 +23,10 @@
   width: 100%;
 }
 
+.fc-sheet[data-format="hundred"] {
+  width: min(100%, 82vh, 48rem);
+}
+
 .fc-sheet[data-format="diamond"] {
   width: min(100%, 72vh, 40rem);
 }
@@ -38,24 +42,51 @@
   filter: drop-shadow(0 6px 10px rgb(60 10 10 / 0.35));
 }
 
-.fc-print {
+/* A4 print-outs: the script fills .fc-sheets with one .fc-page per sheet of paper, then prints. */
+.fc-sheets {
   display: none;
 }
 
 @media print {
-  body:has(.fc-print[src]) > main {
-    display: none;
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
   }
 
-  body:has(.fc-print[src]) {
+  body:has(.fc-sheets:not(:empty)) {
     background: none;
   }
 
-  .fc-print[src] {
+  body:has(.fc-sheets:not(:empty)) > main {
+    display: none;
+  }
+
+  /* Keep the red and gold: ask the browser not to drop or lighten colours to save ink. */
+  .fc-sheets:not(:empty) {
     display: block;
-    max-width: 100%;
-    max-height: 98vh;
-    margin: 0 auto;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color-adjust: exact;
+  }
+
+  .fc-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 4mm;
+    width: 194mm;
+    height: 280mm;
+    overflow: hidden;
+    break-after: page;
+  }
+
+  .fc-page:last-child {
+    break-after: auto;
+  }
+
+  .fc-page > img {
+    display: block;
   }
 }
 
