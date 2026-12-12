@@ -415,6 +415,40 @@
         </div>
       </header>
 
+      <nav class="demo-jump" data-i18n-label="jumpLabel" aria-label="Jump to a section" data-jump>
+        <label class="demo-jump-search">
+          <span class="ip-icon ip-icon-sm ip-i-search" aria-hidden="true"></span>
+          <span class="sr-only" data-i18n="searchLabel">Search components</span>
+          <input class="ip-input" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search components…" data-section-search />
+        </label>
+        <ul class="demo-jump-links" data-jump-links></ul>
+      </nav>
+      <p class="ip-hint m-0" role="status" data-search-status></p>
+
+      <section class="flex flex-col gap-4" aria-labelledby="start-title" data-code="off">
+        <h2 class="ip-heading m-0" id="start-title" data-i18n="startTitle">Get started</h2>
+        <p class="m-0" data-i18n="startIntro">Install the three packages, import them after Tailwind, then put ip- classes on your markup.</p>
+        <div class="grid gap-4 md:grid-cols-3">
+          <div class="demo-snippet">
+            <p class="ip-hint m-0" data-i18n="startInstall">1. Install</p>
+            <pre class="demo-pre" tabindex="0"><code>npm install inkpaperui-css inkpaperui-icons inkpaperui-utils</code></pre>
+          </div>
+          <div class="demo-snippet">
+            <p class="ip-hint m-0" data-i18n="startImport">2. Import in your CSS</p>
+            <pre class="demo-pre" tabindex="0"><code>@import "tailwindcss";
+@import "inkpaperui-css";
+@import "inkpaperui-icons";</code></pre>
+          </div>
+          <div class="demo-snippet">
+            <p class="ip-hint m-0" data-i18n="startUse">3. Use the classes</p>
+            <pre class="demo-pre" tabindex="0"><code>&lt;body class="ip-paper" data-ip-surface="paper"&gt;
+  &lt;button class="ip-btn ip-btn-primary"&gt;Order&lt;/button&gt;
+  &lt;span class="ip-icon ip-i-heart" aria-hidden="true"&gt;&lt;/span&gt;
+&lt;/body&gt;</code></pre>
+          </div>
+        </div>
+      </section>
+
       <section class="flex flex-col gap-4" aria-labelledby="faichun-title">
         <h2 class="ip-heading m-0" id="faichun-title" data-i18n="faichun">Spring couplets</h2>
         <div class="ip-faichuns">
@@ -921,12 +955,20 @@
 
       <div class="ip-toast-stack" role="region" data-i18n-label="notifications" aria-label="Notifications" data-toasts></div>
 
-      <section class="flex flex-col gap-4" aria-labelledby="icons-title">
+      <section class="flex flex-col gap-4" aria-labelledby="icons-title" data-code="off">
         <h2 class="ip-heading m-0" id="icons-title" data-i18n="icons">Icons</h2>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="demo-jump-search max-w-xs">
+            <span class="ip-icon ip-icon-sm ip-i-search" aria-hidden="true"></span>
+            <span class="sr-only" data-i18n="iconSearchLabel">Search icons</span>
+            <input class="ip-input" type="search" autocomplete="off" data-i18n-placeholder="iconSearchPlaceholder" placeholder="Search icons…" data-icon-search />
+          </label>
+          <p class="ip-hint m-0" role="status" data-icon-count></p>
+        </div>
         <ul class="m-0 grid list-none grid-cols-4 gap-4 p-0 sm:grid-cols-8" data-icons></ul>
       </section>
 
-      <section class="flex flex-col gap-4" aria-labelledby="colours-title">
+      <section class="flex flex-col gap-4" aria-labelledby="colours-title" data-code="off">
         <h2 class="ip-heading m-0" id="colours-title" data-i18n="colours">Colours</h2>
         <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-4">
           <li class="flex flex-col gap-1"><span class="h-14 rounded border-2 border-ip-ink bg-ip-accent"></span><span class="ip-hand text-sm" data-swatch="--color-ip-accent" data-swatch-name="Accent">Accent #E6392B</span></li>
@@ -935,6 +977,10 @@
           <li class="flex flex-col gap-1"><span class="h-14 rounded border-2 border-ip-ink bg-ip-ink"></span><span class="ip-hand text-sm" data-swatch="--color-ip-ink" data-swatch-name="Ink">Ink #111111</span></li>
         </ul>
       </section>
+      <footer class="demo-footer">
+        <p class="m-0"><span data-i18n="initiatedBy">Initiated by</span> <a href="https://github.com/carsonhung">Carson Hung</a> · <a href="https://github.com/carsonhung/inkpaperUI">GitHub</a> · Apache-2.0</p>
+        <p class="m-0"><span data-i18n="sisterKits">Sister kits:</span> <a href="https://carsonhung.github.io/gamifiedUI/">gamifiedUI</a> · <a href="https://carsonhung.github.io/stickmanUI/">stickmanUI</a></p>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
