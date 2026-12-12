@@ -30,7 +30,30 @@ own grain.
 
 Headings use Patrick Hand, with LXGW WenKai TC (繁) and LXGW WenKai (简) for Chinese. Load them
 yourself, for example from `@fontsource/patrick-hand`, `@fontsource/lxgw-wenkai-tc` and
-`lxgw-wenkai-webfont`, as the demo does.
+`lxgw-wenkai-webfont`, as the demo does. The 揮春 page's card also uses Felipa and Grenze Gotisch
+(`@fontsource/felipa`, `@fontsource/grenze-gotisch`) for its Italic and Blackletter guides.
+
+## Demo
+
+The live sample has two pages, both in English, 繁中 and 简中:
+
+- **[Component sample](https://carsonhung.github.io/inkpaperUI/)** shows every component on a
+  surface and ink you pick. A sticky bar searches the page and jumps between sections. **Get
+  started** gives the install steps, each example has a **Show code** button with its markup, the
+  icon grid has a filter, and the footer links the sister kits.
+- **[揮春](https://carsonhung.github.io/inkpaperUI/faichun.html)** lets you write Chinese New Year
+  couplets with a brush on screen, by mouse, finger or pen. The brush thins and dries with speed
+  (飛白) and follows pen pressure.
+  - Papers: a vertical strip, a diamond (斗方), a horizontal banner, a 10×10 百福圖, and a card
+    for Western calligraphy with a broad-nib pen in Italic or Blackletter.
+  - Pick a phrase or write your own, choose the ink and brush size, and turn the faint guide and
+    grid on or off. Undo and new sheet are there too.
+  - Export a PNG with the paper, an ink-only PNG with a transparent background, or share it on
+    phones.
+  - **Print on A4**: choose 1–40 copies, red paper or white paper with a cut line, and blank
+    practice sheets or ones with your writing. Pages are drawn at 300 dpi and print in colour.
+
+The demo lives in `demo/`: `index.html` and `faichun.html`, with their scripts in `demo/src/`.
 
 ## Packages
 
@@ -44,7 +67,7 @@ yourself, for example from `@fontsource/patrick-hand`, `@fontsource/lxgw-wenkai-
 
 ```bash
 npm install
-npm run demo    # http://localhost:5395
+npm run demo    # http://localhost:5395, 揮春 at /faichun.html
 npm test        # icons up to date, no raw colours outside tokens.css
 npm run build
 ```
