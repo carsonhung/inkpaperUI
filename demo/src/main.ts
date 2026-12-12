@@ -1,5 +1,9 @@
 import icons from 'inkpaperui-icons/icons.json';
 import { cooldown, dropdowns, isCoolingDown, lightDismiss, quantity, rollNumber, sliderFill, tabs, timer, toast, type ToastTone } from 'inkpaperui-utils';
+import { captureSnippets, codeToggles, copySnippets, iconFilter, jumpBar } from './docs';
+
+// Read the authored markup before any widget changes it.
+const snippets = captureSnippets();
 
 type Locale = 'en' | 'zh-Hant' | 'zh-Hans';
 
@@ -25,6 +29,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     faichun: 'Spring couplets',
     faichunLeft: '恭喜發財',
     faichunRight: '新年快樂',
+    faichunWrite: 'Write your own with a brush →',
     surfaceKraft: 'Kraft',
     surfaceWood: 'Oak',
     surfacePinewood: 'Pine',
@@ -313,6 +318,26 @@ const TEXT: Record<Locale, Record<string, string>> = {
     rewardTitle: 'New recipe!',
     rewardName: 'Egg waffle',
     nice: 'Nice',
+    jumpLabel: 'Jump to a section',
+    searchLabel: 'Search components',
+    searchPlaceholder: 'Search components…',
+    noMatches: 'Nothing matches. Try another word, or a class such as ip-btn.',
+    matches: '{n} sections match.',
+    startTitle: 'Get started',
+    startIntro: 'Install the three packages, import them after Tailwind, then put ip- classes on your markup.',
+    startInstall: '1. Install',
+    startImport: '2. Import in your CSS',
+    startUse: '3. Use the classes',
+    showCode: 'Show code',
+    hideCode: 'Hide code',
+    copyCode: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Could not copy',
+    iconSearchLabel: 'Search icons',
+    iconSearchPlaceholder: 'Search icons…',
+    iconCount: '{n} of {total} icons',
+    initiatedBy: 'Initiated by',
+    sisterKits: 'Sister kits:',
   },
   'zh-Hant': {
     tagline: 'Tailwind CSS v4 線條風介面：暖紙上嘅墨線。',
@@ -335,6 +360,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     faichun: '揮春',
     faichunLeft: '恭喜發財',
     faichunRight: '新年快樂',
+    faichunWrite: '自己用毛筆寫一張 →',
     surfaceKraft: '牛皮',
     surfaceWood: '橡木',
     surfacePinewood: '松木',
@@ -623,6 +649,26 @@ const TEXT: Record<Locale, Record<string, string>> = {
     rewardTitle: '新食譜！',
     rewardName: '雞蛋仔',
     nice: '好嘢',
+    jumpLabel: '跳去某一節',
+    searchLabel: '搵元件',
+    searchPlaceholder: '搵元件…',
+    noMatches: '搵唔到。試下第二個字，或者 ip-btn 呢類 class。',
+    matches: '有 {n} 節啱。',
+    startTitle: '開始用',
+    startIntro: '裝好三個套件，喺 Tailwind 之後 import，再喺標記加上 ip- class 就得。',
+    startInstall: '1. 安裝',
+    startImport: '2. 喺 CSS import',
+    startUse: '3. 用 class',
+    showCode: '睇代碼',
+    hideCode: '收埋代碼',
+    copyCode: '複製',
+    copied: '複製咗',
+    copyFailed: '複製唔到',
+    iconSearchLabel: '搵圖示',
+    iconSearchPlaceholder: '搵圖示…',
+    iconCount: '{total} 個圖示入面有 {n} 個',
+    initiatedBy: '發起人',
+    sisterKits: '姊妹套件：',
   },
   'zh-Hans': {
     tagline: 'Tailwind CSS v4 线条风界面：暖纸上的墨线。',
@@ -645,6 +691,7 @@ const TEXT: Record<Locale, Record<string, string>> = {
     faichun: '挥春',
     faichunLeft: '恭喜发财',
     faichunRight: '新年快乐',
+    faichunWrite: '自己用毛笔写一张 →',
     surfaceKraft: '牛皮',
     surfaceWood: '橡木',
     surfacePinewood: '松木',
@@ -933,6 +980,26 @@ const TEXT: Record<Locale, Record<string, string>> = {
     rewardTitle: '新食谱！',
     rewardName: '鸡蛋仔',
     nice: '太好了',
+    jumpLabel: '跳到某一节',
+    searchLabel: '搜索组件',
+    searchPlaceholder: '搜索组件…',
+    noMatches: '没有匹配。换个词试试，或输入 ip-btn 这样的 class。',
+    matches: '有 {n} 节匹配。',
+    startTitle: '快速开始',
+    startIntro: '安装三个包，在 Tailwind 之后导入，再在标记上加 ip- class 即可。',
+    startInstall: '1. 安装',
+    startImport: '2. 在 CSS 中导入',
+    startUse: '3. 使用 class',
+    showCode: '查看代码',
+    hideCode: '收起代码',
+    copyCode: '复制',
+    copied: '已复制',
+    copyFailed: '复制失败',
+    iconSearchLabel: '搜索图标',
+    iconSearchPlaceholder: '搜索图标…',
+    iconCount: '{total} 个图标中的 {n} 个',
+    initiatedBy: '发起人',
+    sisterKits: '姊妹套件：',
   },
 };
 
@@ -998,6 +1065,9 @@ const SURFACE_INK: Record<Surface, Ink> = {
   cardboard: 'cardboard',
 };
 
+/** Re-runs page tools that print translated text. Set once they exist. */
+let refreshDocs: () => void = () => {};
+
 function setLocale(locale: Locale): void {
   const text = TEXT[locale];
   document.documentElement.lang = locale;
@@ -1006,6 +1076,7 @@ function setLocale(locale: Locale): void {
   for (const node of document.querySelectorAll<HTMLInputElement>('[data-i18n-placeholder]')) node.placeholder = text[node.dataset.i18nPlaceholder!] ?? '';
   for (const tab of document.querySelectorAll<HTMLElement>('[data-lang]')) tab.setAttribute('aria-selected', String(tab.dataset.lang === locale));
   localStorage.setItem(LOCALE_KEY, locale);
+  refreshDocs();
 }
 
 const say = (key: string): string => TEXT[isLocale(document.documentElement.lang) ? document.documentElement.lang : 'en'][key] ?? key;
@@ -1143,6 +1214,15 @@ iconList.replaceChildren(
     return item;
   }),
 );
+
+codeToggles(snippets, say);
+copySnippets(say);
+const jump = jumpBar(snippets, say);
+const iconSearch = iconFilter(iconList, say);
+refreshDocs = () => {
+  jump.refresh();
+  iconSearch.refresh();
+};
 
 function paintSwatches(): void {
   const style = getComputedStyle(document.body);
