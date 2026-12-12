@@ -1,0 +1,670 @@
+import { lightDismiss, sliderFill, tabs } from 'inkpaperui-utils';
+
+/* 寫揮春: a brush on red paper. Three stacked canvases: the paper (red with gold flecks), the
+   guide (米 grid and a faint phrase to trace) and the ink. Only paper and ink are saved. */
+
+type Locale = 'en' | 'zh-Hant' | 'zh-Hans';
+type Format = 'strip' | 'diamond' | 'banner';
+type InkName = 'black' | 'gold';
+
+interface Phrase {
+  hant: string;
+  hans: string;
+  en: string;
+}
+
+const PHRASES: Record<Format, Phrase[]> = {
+  strip: [
+    { hant: '恭喜發財', hans: '恭喜发财', en: 'May you prosper' },
+    { hant: '新年快樂', hans: '新年快乐', en: 'Happy New Year' },
+    { hant: '萬事如意', hans: '万事如意', en: 'May all go as you wish' },
+    { hant: '身體健康', hans: '身体健康', en: 'Good health' },
+    { hant: '龍馬精神', hans: '龙马精神', en: 'Spirit of the dragon horse' },
+    { hant: '學業進步', hans: '学业进步', en: 'Do well at school' },
+    { hant: '年年有餘', hans: '年年有余', en: 'Plenty every year' },
+    { hant: '出入平安', hans: '出入平安', en: 'Safe coming and going' },
+  ],
+  diamond: [
+    { hant: '福', hans: '福', en: 'Good fortune' },
+    { hant: '春', hans: '春', en: 'Spring' },
+    { hant: '吉', hans: '吉', en: 'Luck' },
+    { hant: '財', hans: '财', en: 'Wealth' },
+    { hant: '喜', hans: '喜', en: 'Joy' },
+  ],
+  banner: [
+    { hant: '吉祥如意', hans: '吉祥如意', en: 'Luck as you wish' },
+    { hant: '新春大吉', hans: '新春大吉', en: 'Great luck this spring' },
+    { hant: '五福臨門', hans: '五福临门', en: 'Five blessings at the door' },
+    { hant: '花開富貴', hans: '花开富贵', en: 'Flowers bloom, riches come' },
+  ],
+};
+
+const TEXT: Record<Locale, Record<string, string>> = {
+  en: {
+    back: '← inkpaperUI',
+    title: 'Write a 揮春',
+    intro: 'Pick a phrase, then write over the faint guide with the brush. Press harder or move slower for a thicker line; flick fast and the brush runs dry.',
+    tools: 'Brush and paper',
+    format: 'Paper',
+    formatStrip: 'Strip',
+    formatDiamond: 'Diamond',
+    formatBanner: 'Banner',
+    phrase: 'Phrase',
+    ownWords: 'Or your own words',
+    ownWordsHint: 'Up to 4 characters',
+    ownWordsHintOne: 'One character',
+    ink: 'Ink',
+    inkBlack: 'Black ink',
+    inkGold: 'Gold',
+    size: 'Brush size',
+    guide: 'Show the guide',
+    grid: 'Show the 米 grid',
+    undo: 'Undo',
+    clear: 'New sheet',
+    save: 'Save picture',
+    export: 'Export',
+    saveInk: 'Ink only',
+    print: 'Print',
+    share: 'Share',
+    exportHint: 'Ink only has a clear background, for printing on your own red paper.',
+    sheet: 'Red paper',
+    canvasLabel: 'Red paper to write on',
+    clearTitle: 'Start a new sheet?',
+    clearBody: 'What you wrote on this one goes away.',
+    keep: 'Keep writing',
+    clearYes: 'New sheet',
+    footer: 'Made with inkpaperUI. Nothing you write leaves your browser.',
+    saved: 'Saved. Print it, or send it to family.',
+    resized: 'The paper changed size, so this is a new sheet.',
+    nothing: 'Write something first.',
+  },
+  'zh-Hant': {
+    back: '← inkpaperUI',
+    title: '寫揮春',
+    intro: '揀一句吉祥話，跟住淡淡嘅字樣用毛筆寫。落力啲或者寫慢啲，筆畫就粗；一下撇得快，筆就會乾，寫出飛白。',
+    tools: '筆同紙',
+    format: '紙',
+    formatStrip: '直條',
+    formatDiamond: '斗方',
+    formatBanner: '橫批',
+    phrase: '吉祥話',
+    ownWords: '或者自己寫',
+    ownWordsHint: '最多四個字',
+    ownWordsHintOne: '一個字',
+    ink: '墨',
+    inkBlack: '黑墨',
+    inkGold: '金墨',
+    size: '筆嘅大細',
+    guide: '顯示字樣',
+    grid: '顯示米字格',
+    undo: '還原',
+    clear: '換過張紙',
+    save: '儲存圖片',
+    export: '匯出',
+    saveInk: '淨係墨',
+    print: '打印',
+    share: '分享',
+    exportHint: '「淨係墨」冇背景，可以印落你自己嘅紅紙度。',
+    sheet: '紅紙',
+    canvasLabel: '寫揮春嘅紅紙',
+    clearTitle: '換過張新紙？',
+    clearBody: '呢張紙寫咗嘅嘢會冇咗。',
+    keep: '繼續寫',
+    clearYes: '換過張紙',
+    footer: '用 inkpaperUI 整。你寫嘅嘢唔會離開你部機。',
+    saved: '儲存咗。可以打印出嚟，或者傳俾屋企人。',
+    resized: '紙嘅大細變咗，所以換咗張新紙。',
+    nothing: '寫咗先啦。',
+  },
+  'zh-Hans': {
+    back: '← inkpaperUI',
+    title: '写挥春',
+    intro: '选一句吉祥话，照着淡淡的字样用毛笔写。用力一点或写慢一点，笔画就粗；一下撇得快，笔会变干，写出飞白。',
+    tools: '笔和纸',
+    format: '纸',
+    formatStrip: '直条',
+    formatDiamond: '斗方',
+    formatBanner: '横批',
+    phrase: '吉祥话',
+    ownWords: '或者自己写',
+    ownWordsHint: '最多四个字',
+    ownWordsHintOne: '一个字',
+    ink: '墨',
+    inkBlack: '黑墨',
+    inkGold: '金墨',
+    size: '笔的大小',
+    guide: '显示字样',
+    grid: '显示米字格',
+    undo: '撤销',
+    clear: '换一张纸',
+    save: '保存图片',
+    export: '导出',
+    saveInk: '只要墨迹',
+    print: '打印',
+    share: '分享',
+    exportHint: '「只要墨迹」没有背景，可以打印在你自己的红纸上。',
+    sheet: '红纸',
+    canvasLabel: '写挥春的红纸',
+    clearTitle: '换一张新纸？',
+    clearBody: '这张纸上写的会消失。',
+    keep: '继续写',
+    clearYes: '换一张纸',
+    footer: '用 inkpaperUI 制作。你写的内容不会离开你的浏览器。',
+    saved: '已保存。可以打印出来，或者发给家人。',
+    resized: '纸的大小变了，所以换了一张新纸。',
+    nothing: '先写点什么吧。',
+  },
+};
+
+const LOCALES: Locale[] = ['en', 'zh-Hant', 'zh-Hans'];
+const LOCALE_KEY = 'inkpaperui-demo-locale';
+const isLocale = (value: unknown): value is Locale => LOCALES.includes(value as Locale);
+
+const CELL = 400;
+const MARGIN = 70;
+const DIAMOND = 1100;
+const INK_COLOUR: Record<InkName, string> = { black: '#171313', gold: '#f2c75c' };
+const UNDO_LIMIT = 30;
+
+const sheet = document.querySelector<HTMLElement>('[data-sheet]')!;
+const paper = document.querySelector<HTMLCanvasElement>('[data-layer="paper"]')!;
+const guide = document.querySelector<HTMLCanvasElement>('[data-layer="guide"]')!;
+const ink = document.querySelector<HTMLCanvasElement>('[data-layer="ink"]')!;
+const inkCtx = ink.getContext('2d')!;
+const phraseSelect = document.querySelector<HTMLSelectElement>('[data-phrase]')!;
+const ownInput = document.querySelector<HTMLInputElement>('[data-own]')!;
+const sizeInput = document.querySelector<HTMLInputElement>('[data-size]')!;
+const sizeValue = document.querySelector<HTMLElement>('[data-size-value]')!;
+const guideToggle = document.querySelector<HTMLInputElement>('[data-guide]')!;
+const gridToggle = document.querySelector<HTMLInputElement>('[data-grid]')!;
+const undoButton = document.querySelector<HTMLButtonElement>('[data-undo]')!;
+const status = document.querySelector<HTMLElement>('[data-status]')!;
+
+let locale: Locale = 'en';
+let format: Format = 'strip';
+let inkName: InkName = 'black';
+let undoStack: ImageData[] = [];
+let written = false;
+
+const say = (key: string): string => TEXT[locale][key] ?? key;
+const script = (phrase: Phrase): string => (locale === 'zh-Hans' ? phrase.hans : phrase.hant);
+
+/** The characters to write: your own words if any, else the chosen phrase. */
+function words(): string[] {
+  const own = [...ownInput.value.replace(/\s/g, '')].slice(0, format === 'diamond' ? 1 : 4);
+  if (own.length) return own;
+  const phrase = PHRASES[format][Number(phraseSelect.value)] ?? PHRASES[format][0]!;
+  return [...script(phrase)];
+}
+
+/** Top-left corner and size of each character cell, in canvas pixels. */
+function cells(count: number): { x: number; y: number; size: number }[] {
+  if (format === 'diamond') {
+    const size = DIAMOND * 0.5;
+    return [{ x: (DIAMOND - size) / 2, y: (DIAMOND - size) / 2, size }];
+  }
+  return Array.from({ length: count }, (_, i) => {
+    const along = MARGIN + i * CELL;
+    return format === 'strip' ? { x: MARGIN, y: along, size: CELL } : { x: along, y: MARGIN, size: CELL };
+  });
+}
+
+function sheetSize(count: number): { width: number; height: number } {
+  if (format === 'diamond') return { width: DIAMOND, height: DIAMOND };
+  const long = MARGIN * 2 + count * CELL;
+  const short = MARGIN * 2 + CELL;
+  return format === 'strip' ? { width: short, height: long } : { width: long, height: short };
+}
+
+function paperPath(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  ctx.beginPath();
+  if (format === 'diamond') {
+    const inset = 20;
+    ctx.moveTo(width / 2, inset);
+    ctx.lineTo(width - inset, height / 2);
+    ctx.lineTo(width / 2, height - inset);
+    ctx.lineTo(inset, height / 2);
+    ctx.closePath();
+  } else {
+    ctx.rect(0, 0, width, height);
+  }
+}
+
+/** A seeded random, so the gold flecks stay put when the guide is redrawn. */
+function seeded(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+}
+
+function drawPaper(): void {
+  const { width, height } = paper;
+  const ctx = paper.getContext('2d')!;
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  paperPath(ctx, width, height);
+  ctx.clip();
+  const shade = ctx.createLinearGradient(0, 0, width, height);
+  shade.addColorStop(0, '#b3262b');
+  shade.addColorStop(0.55, '#a01e25');
+  shade.addColorStop(1, '#86161d');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, width, height);
+  const random = seeded(width * 7 + height);
+  // Fibres in the paper.
+  ctx.lineCap = 'round';
+  for (let i = 0; i < (width * height) / 900; i++) {
+    const x = random() * width;
+    const y = random() * height;
+    const angle = random() * Math.PI;
+    const length = 6 + random() * 22;
+    ctx.strokeStyle = random() > 0.5 ? 'rgba(255, 210, 190, 0.07)' : 'rgba(70, 0, 8, 0.08)';
+    ctx.lineWidth = 0.8 + random();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+    ctx.stroke();
+  }
+  // 灑金: gold leaf flecks.
+  for (let i = 0; i < (width * height) / 6000; i++) {
+    const x = random() * width;
+    const y = random() * height;
+    const r = 1 + random() * random() * 7;
+    ctx.fillStyle = `rgba(240, 196, 92, ${0.35 + random() * 0.5})`;
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2 + random();
+      const rr = r * (0.5 + random() * 0.7);
+      ctx[k === 0 ? 'moveTo' : 'lineTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+async function drawGuide(): Promise<void> {
+  const { width, height } = guide;
+  const ctx = guide.getContext('2d')!;
+  const chars = words();
+  const boxes = cells(chars.length);
+  const font = `${Math.round(boxes[0]!.size * 0.82)}px "Ma Shan Zheng", "LXGW WenKai TC", serif`;
+  if (guideToggle.checked) await document.fonts.load(font, chars.join('')).catch(() => undefined);
+  ctx.clearRect(0, 0, width, height);
+  for (const [i, box] of boxes.entries()) {
+    if (gridToggle.checked) {
+      ctx.strokeStyle = 'rgba(244, 205, 120, 0.42)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.strokeRect(box.x + 8, box.y + 8, box.size - 16, box.size - 16);
+      ctx.setLineDash([10, 10]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      const { x, y, size } = box;
+      ctx.moveTo(x + 8, y + 8);
+      ctx.lineTo(x + size - 8, y + size - 8);
+      ctx.moveTo(x + size - 8, y + 8);
+      ctx.lineTo(x + 8, y + size - 8);
+      ctx.moveTo(x + size / 2, y + 8);
+      ctx.lineTo(x + size / 2, y + size - 8);
+      ctx.moveTo(x + 8, y + size / 2);
+      ctx.lineTo(x + size - 8, y + size / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (guideToggle.checked) {
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255, 228, 170, 0.24)';
+      ctx.fillText(chars[i]!, box.x + box.size / 2, box.y + box.size / 2 + box.size * 0.03);
+    }
+  }
+}
+
+/** Sizes the sheet to the current format and words. Clears the ink only if the size changed. */
+function layout(): void {
+  const count = words().length;
+  const { width, height } = sheetSize(count);
+  const changed = ink.width !== width || ink.height !== height;
+  sheet.dataset.format = format;
+  sheet.style.aspectRatio = `${width} / ${height}`;
+  if (changed) {
+    if (written) status.textContent = say('resized');
+    for (const canvas of [paper, guide, ink]) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    undoStack = [];
+    written = false;
+    undoButton.disabled = true;
+    drawPaper();
+  }
+  void drawGuide();
+}
+
+/* ---------- The brush ---------- */
+
+interface Bristle {
+  dx: number;
+  dy: number;
+  r: number;
+  thirst: number;
+}
+
+// A round brush held a little slanted: tufts across an ellipse, the outer ones run dry first.
+const BRISTLES: Bristle[] = Array.from({ length: 46 }, (_, i) => {
+  const angle = i * 2.39996;
+  const radius = Math.sqrt((i + 0.5) / 46);
+  const tilt = -0.6;
+  const x = Math.cos(angle) * radius;
+  const y = Math.sin(angle) * radius * 0.78;
+  return {
+    dx: x * Math.cos(tilt) - y * Math.sin(tilt),
+    dy: x * Math.sin(tilt) + y * Math.cos(tilt),
+    r: 0.2 + (1 - radius) * 0.22,
+    thirst: 0.35 + radius * 0.9,
+  };
+});
+
+interface Stroke {
+  x: number;
+  y: number;
+  t: number;
+  width: number;
+  speed: number;
+  load: number;
+  angle: number;
+}
+
+let stroke: Stroke | null = null;
+
+const baseWidth = (): number => (format === 'diamond' ? DIAMOND * 0.5 : CELL) * 0.075 * (Number(sizeInput.value) / 100);
+
+function toCanvas(event: PointerEvent): { x: number; y: number } {
+  const rect = ink.getBoundingClientRect();
+  return {
+    x: ((event.clientX - rect.left) / rect.width) * ink.width,
+    y: ((event.clientY - rect.top) / rect.height) * ink.height,
+  };
+}
+
+/** One press of the brush: a solid belly while wet, then separate tufts as it dries. */
+function stamp(x: number, y: number, width: number, dryness: number): void {
+  if (dryness < 0.35) {
+    inkCtx.globalAlpha = 0.95;
+    inkCtx.beginPath();
+    inkCtx.ellipse(x, y, width * 0.72, width * 0.6, -0.6, 0, Math.PI * 2);
+    inkCtx.fill();
+  }
+  inkCtx.globalAlpha = 0.82;
+  inkCtx.beginPath();
+  for (const bristle of BRISTLES) {
+    if (Math.random() < dryness * bristle.thirst) continue;
+    const bx = x + bristle.dx * width + (Math.random() - 0.5) * width * 0.06;
+    const by = y + bristle.dy * width + (Math.random() - 0.5) * width * 0.06;
+    const r = bristle.r * width * (0.9 + Math.random() * 0.2);
+    inkCtx.moveTo(bx + r, by);
+    inkCtx.arc(bx, by, r, 0, Math.PI * 2);
+  }
+  inkCtx.fill();
+}
+
+function dryness(speed: number, load: number): number {
+  return Math.min(0.88, Math.max(0, (speed - 1.6) * 0.32) + Math.max(0, 0.55 - load) * 1.3);
+}
+
+/** Lays stamps from the last point to this one, easing the width between them. */
+function drag(x: number, y: number, t: number, pressure: number, pen: boolean): void {
+  if (!stroke) return;
+  const dx = x - stroke.x;
+  const dy = y - stroke.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 0.5) return;
+  const elapsed = Math.max(1, t - stroke.t);
+  const speed = stroke.speed * 0.7 + (distance / elapsed) * 0.3;
+  const press = pen && pressure > 0 ? 0.35 + pressure * 1.1 : 1;
+  const target = baseWidth() * press * Math.min(1.3, Math.max(0.3, 1.3 - speed * 0.28));
+  const startWidth = stroke.width;
+  const endWidth = startWidth + (target - startWidth) * 0.3;
+  const steps = Math.max(1, Math.ceil(distance / Math.max(1.5, endWidth * 0.14)));
+  for (let i = 1; i <= steps; i++) {
+    const f = i / steps;
+    const load = stroke.load - (distance * f) / 2600;
+    stamp(stroke.x + dx * f, stroke.y + dy * f, startWidth + (endWidth - startWidth) * f, dryness(speed, load));
+  }
+  stroke = { x, y, t, width: endWidth, speed, load: stroke.load - distance / 2600, angle: Math.atan2(dy, dx) };
+}
+
+function beginStroke(event: PointerEvent): void {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  ink.setPointerCapture(event.pointerId);
+  undoStack.push(inkCtx.getImageData(0, 0, ink.width, ink.height));
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  undoButton.disabled = false;
+  written = true;
+  status.textContent = '';
+  inkCtx.save();
+  inkCtx.fillStyle = INK_COLOUR[inkName];
+  paperPath(inkCtx, ink.width, ink.height);
+  inkCtx.clip();
+  const { x, y } = toCanvas(event);
+  const width = baseWidth() * 0.85;
+  stroke = { x, y, t: event.timeStamp, width, speed: 0, load: 1, angle: 0 };
+  // 落筆: the brush touches down and the ink spreads a little.
+  stamp(x, y, width * 0.9, 0);
+}
+
+function moveStroke(event: PointerEvent): void {
+  if (!stroke) return;
+  const events = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : [];
+  for (const e of events.length ? events : [event]) {
+    const { x, y } = toCanvas(e);
+    drag(x, y, e.timeStamp, e.pressure, e.pointerType === 'pen');
+  }
+}
+
+function endStroke(): void {
+  if (!stroke) return;
+  // 出鋒: a quick stroke lifts off into a thin dry tip; a slow one just stops.
+  if (stroke.speed > 0.7) {
+    const length = stroke.width * Math.min(3, 1 + stroke.speed * 0.5);
+    const steps = Math.ceil(length / 2);
+    for (let i = 1; i <= steps; i++) {
+      const f = i / steps;
+      stamp(
+        stroke.x + Math.cos(stroke.angle) * length * f,
+        stroke.y + Math.sin(stroke.angle) * length * f,
+        stroke.width * (1 - f) ** 1.4,
+        Math.min(0.9, dryness(stroke.speed, stroke.load) + f * 0.5),
+      );
+    }
+  }
+  inkCtx.restore();
+  inkCtx.globalAlpha = 1;
+  stroke = null;
+}
+
+ink.addEventListener('pointerdown', beginStroke);
+ink.addEventListener('pointermove', moveStroke);
+ink.addEventListener('pointerup', endStroke);
+ink.addEventListener('pointercancel', endStroke);
+ink.addEventListener('lostpointercapture', endStroke);
+
+/* ---------- Controls ---------- */
+
+function fillPhrases(): void {
+  const chosen = phraseSelect.value;
+  phraseSelect.replaceChildren(
+    ...PHRASES[format].map((phrase, i) => {
+      const option = document.createElement('option');
+      option.value = String(i);
+      option.lang = locale === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant';
+      option.textContent = locale === 'en' ? `${phrase.hant} · ${phrase.en}` : script(phrase);
+      return option;
+    }),
+  );
+  if (chosen && Number(chosen) < PHRASES[format].length) phraseSelect.value = chosen;
+  ownInput.maxLength = format === 'diamond' ? 1 : 4;
+  ownInput.placeholder = say(format === 'diamond' ? 'ownWordsHintOne' : 'ownWordsHint');
+}
+
+function setLocale(next: Locale): void {
+  locale = next;
+  const text = TEXT[next];
+  document.documentElement.lang = next;
+  for (const node of document.querySelectorAll<HTMLElement>('[data-i18n]')) node.textContent = text[node.dataset.i18n!] ?? node.textContent;
+  for (const node of document.querySelectorAll<HTMLElement>('[data-i18n-label]')) node.setAttribute('aria-label', text[node.dataset.i18nLabel!] ?? '');
+  ownInput.lang = next === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant';
+  localStorage.setItem(LOCALE_KEY, next);
+  fillPhrases();
+  void drawGuide();
+}
+
+const langTabs = tabs(document.querySelector<HTMLElement>('[data-lang-tabs]')!, (tab) => {
+  if (isLocale(tab.dataset.lang) && tab.dataset.lang !== locale) setLocale(tab.dataset.lang);
+});
+
+tabs(document.querySelector<HTMLElement>('[data-formats]')!, (tab) => {
+  const next = tab.dataset.format as Format;
+  if (next === format) return;
+  format = next;
+  phraseSelect.value = '0';
+  if (format === 'diamond') ownInput.value = [...ownInput.value].slice(0, 1).join('');
+  fillPhrases();
+  layout();
+});
+
+phraseSelect.addEventListener('change', () => {
+  ownInput.value = '';
+  layout();
+});
+ownInput.addEventListener('input', layout);
+guideToggle.addEventListener('change', () => void drawGuide());
+gridToggle.addEventListener('change', () => void drawGuide());
+
+sliderFill();
+const showSize = (): void => {
+  sizeValue.textContent = `${sizeInput.value}%`;
+};
+sizeInput.addEventListener('input', showSize);
+showSize();
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-inks] [data-ink]')) {
+  button.addEventListener('click', () => {
+    inkName = button.dataset.ink as InkName;
+    for (const other of document.querySelectorAll('[data-inks] [data-ink]')) other.setAttribute('aria-pressed', String(other === button));
+  });
+}
+
+undoButton.addEventListener('click', () => {
+  const last = undoStack.pop();
+  if (last) inkCtx.putImageData(last, 0, 0);
+  undoButton.disabled = undoStack.length === 0;
+  written = undoStack.length > 0;
+});
+
+const clearDialog = document.querySelector<HTMLDialogElement>('[data-dialog="clear"]')!;
+lightDismiss(clearDialog);
+for (const button of clearDialog.querySelectorAll('[data-close]')) button.addEventListener('click', () => clearDialog.close());
+const clearSheet = (): void => {
+  inkCtx.clearRect(0, 0, ink.width, ink.height);
+  undoStack = [];
+  written = false;
+  undoButton.disabled = true;
+  status.textContent = '';
+};
+document.querySelector('[data-clear]')!.addEventListener('click', () => (written ? clearDialog.showModal() : clearSheet()));
+document.querySelector('[data-confirm-clear]')!.addEventListener('click', () => {
+  clearSheet();
+  clearDialog.close();
+});
+
+/* ---------- Export ---------- */
+
+/** The finished sheet as a PNG: paper and ink, or the ink alone on a clear background. */
+function render(withPaper: boolean): Promise<Blob | null> {
+  const out = document.createElement('canvas');
+  out.width = ink.width;
+  out.height = ink.height;
+  const ctx = out.getContext('2d')!;
+  if (withPaper) ctx.drawImage(paper, 0, 0);
+  ctx.drawImage(ink, 0, 0);
+  return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+}
+
+const fileName = (suffix = ''): string => `揮春-${words().join('')}${suffix}.png`;
+
+function download(blob: Blob, name: string): void {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const printImage = document.querySelector<HTMLImageElement>('[data-print-image]')!;
+window.addEventListener('afterprint', () => {
+  URL.revokeObjectURL(printImage.src);
+  printImage.removeAttribute('src');
+});
+
+const shareButton = document.querySelector<HTMLButtonElement>('[data-export="share"]')!;
+const probe = new File([new Blob()], 'probe.png', { type: 'image/png' });
+shareButton.hidden = !(typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] }));
+
+const EXPORTS: Record<string, () => Promise<void>> = {
+  png: async () => {
+    const blob = await render(true);
+    if (blob) download(blob, fileName());
+    status.textContent = say('saved');
+  },
+  ink: async () => {
+    const blob = await render(false);
+    if (blob) download(blob, fileName('-ink'));
+    status.textContent = say('saved');
+  },
+  print: async () => {
+    const blob = await render(true);
+    if (!blob) return;
+    printImage.src = URL.createObjectURL(blob);
+    await printImage.decode().catch(() => undefined);
+    window.print();
+  },
+  share: async () => {
+    const blob = await render(true);
+    if (!blob) return;
+    try {
+      await navigator.share({ files: [new File([blob], fileName(), { type: 'image/png' })], title: words().join('') });
+    } catch (error) {
+      if ((error as DOMException).name !== 'AbortError') console.error('[faichun] share failed', error);
+    }
+  },
+};
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-export]')) {
+  button.addEventListener('click', () => {
+    if (!written) {
+      status.textContent = say('nothing');
+      return;
+    }
+    void EXPORTS[button.dataset.export!]?.();
+  });
+}
+
+const savedLocale = localStorage.getItem(LOCALE_KEY);
+const startLocale: Locale = isLocale(savedLocale)
+  ? savedLocale
+  : navigator.language.startsWith('zh')
+    ? /^zh-(CN|SG|Hans)/i.test(navigator.language)
+      ? 'zh-Hans'
+      : 'zh-Hant'
+    : 'en';
+locale = startLocale;
+fillPhrases();
+layout();
+setLocale(startLocale);
+langTabs.select(LOCALES.indexOf(startLocale), false);

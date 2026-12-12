@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>寫揮春 · write a spring couplet with a brush</title>
+    <meta name="description" content="Write a Chinese New Year 揮春 with a brush on red paper, drawn in the browser with inkpaperUI. Trace a phrase, use black ink or gold, and save it as a picture." />
+    <meta name="theme-color" content="#f2f0ec" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="ip-paper min-h-screen" data-ip-surface="xuan" data-ip-ink="brush">
+    <main class="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-8">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <a class="ip-btn ip-btn-ghost ip-btn-sm" href="./" data-i18n="back">← inkpaperUI</a>
+        <div class="ip-tabs" role="tablist" aria-label="Language" data-lang-tabs>
+          <button class="ip-tab" role="tab" aria-selected="true" data-lang="en" lang="en">English</button>
+          <button class="ip-tab" role="tab" aria-selected="false" data-lang="zh-Hant" lang="zh-Hant">繁中</button>
+          <button class="ip-tab" role="tab" aria-selected="false" data-lang="zh-Hans" lang="zh-Hans">简中</button>
+        </div>
+      </header>
+
+      <div class="flex flex-col gap-2">
+        <h1 class="ip-display ip-scribble m-0"><span class="text-ip-accent">*</span> <span data-i18n="title">Write a 揮春</span></h1>
+        <p class="ip-hint m-0 max-w-prose" data-i18n="intro">Pick a phrase, then write over the faint guide with the brush. Press harder or move slower for a thicker line; flick fast and the brush runs dry.</p>
+      </div>
+
+      <div class="grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <aside class="ip-card flex flex-col gap-5" aria-labelledby="tools-title">
+          <h2 class="ip-heading m-0" id="tools-title" data-i18n="tools">Brush and paper</h2>
+
+          <div class="flex flex-col gap-2">
+            <span class="ip-field-label" id="format-label" data-i18n="format">Paper</span>
+            <div class="ip-tabs" role="tablist" aria-labelledby="format-label" data-formats>
+              <button class="ip-tab" role="tab" aria-selected="true" data-format="strip" data-i18n="formatStrip">Strip</button>
+              <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="diamond" data-i18n="formatDiamond">Diamond</button>
+              <button class="ip-tab" role="tab" aria-selected="false" tabindex="-1" data-format="banner" data-i18n="formatBanner">Banner</button>
+            </div>
+          </div>
+
+          <label class="ip-field">
+            <span class="ip-field-label" data-i18n="phrase">Phrase</span>
+            <select class="ip-input" data-phrase></select>
+          </label>
+
+          <label class="ip-field">
+            <span class="ip-field-label" data-i18n="ownWords">Or your own words</span>
+            <input class="ip-input" type="text" maxlength="4" lang="zh-Hant" data-i18n-placeholder="ownWordsHint" placeholder="Up to 4 characters" data-own />
+          </label>
+
+          <div class="flex flex-col gap-2">
+            <span class="ip-field-label" id="ink-label" data-i18n="ink">Ink</span>
+            <div class="flex gap-2" role="group" aria-labelledby="ink-label" data-inks>
+              <button class="ip-btn ip-btn-sm" type="button" aria-pressed="true" data-ink="black" data-i18n="inkBlack">Black ink</button>
+              <button class="ip-btn ip-btn-sm" type="button" aria-pressed="false" data-ink="gold" data-i18n="inkGold">Gold</button>
+            </div>
+          </div>
+
+          <label class="ip-field">
+            <span class="ip-field-label"><span data-i18n="size">Brush size</span> · <span data-size-value>100%</span></span>
+            <input class="ip-slider" type="range" min="50" max="160" step="10" value="100" data-size />
+          </label>
+
+          <div class="flex flex-col gap-2">
+            <label class="ip-choice">
+              <input class="ip-switch" type="checkbox" role="switch" checked data-guide />
+              <span data-i18n="guide">Show the guide</span>
+            </label>
+            <label class="ip-choice">
+              <input class="ip-switch" type="checkbox" role="switch" checked data-grid />
+              <span data-i18n="grid">Show the 米 grid</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button class="ip-btn ip-btn-sm" type="button" data-undo disabled>
+              <span class="ip-icon ip-icon-sm ip-i-arrow-left" aria-hidden="true"></span><span data-i18n="undo">Undo</span>
+            </button>
+            <button class="ip-btn ip-btn-sm" type="button" data-clear>
+              <span class="ip-icon ip-icon-sm ip-i-trash" aria-hidden="true"></span><span data-i18n="clear">New sheet</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="ip-field-label" data-i18n="export">Export</span>
+            <div class="flex flex-wrap gap-2">
+              <button class="ip-btn ip-btn-primary ip-btn-sm" type="button" data-export="png">
+                <span class="ip-icon ip-icon-sm ip-i-download" aria-hidden="true"></span><span data-i18n="save">Save picture</span>
+              </button>
+              <button class="ip-btn ip-btn-sm" type="button" data-export="ink">
+                <span class="ip-icon ip-icon-sm ip-i-image" aria-hidden="true"></span><span data-i18n="saveInk">Ink only</span>
+              </button>
+              <button class="ip-btn ip-btn-sm" type="button" data-export="print" data-i18n="print">Print</button>
+              <button class="ip-btn ip-btn-sm" type="button" data-export="share" hidden data-i18n="share">Share</button>
+            </div>
+            <p class="ip-hint m-0 text-xs" data-i18n="exportHint">Ink only has a clear background, for printing on your own red paper.</p>
+          </div>
+          <p class="ip-hint m-0 text-sm" role="status" data-status></p>
+        </aside>
+
+        <section class="flex min-w-0 flex-col items-center gap-4" aria-labelledby="sheet-title">
+          <h2 class="sr-only" id="sheet-title" data-i18n="sheet">Red paper</h2>
+          <div class="fc-sheet" data-sheet data-format="strip">
+            <canvas class="fc-layer" data-layer="paper" aria-hidden="true"></canvas>
+            <canvas class="fc-layer" data-layer="guide" aria-hidden="true"></canvas>
+            <canvas class="fc-layer fc-ink" data-layer="ink" role="img" data-i18n-label="canvasLabel" aria-label="Red paper to write on"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <dialog class="ip-dialog" aria-labelledby="clear-title" data-dialog="clear">
+        <h2 class="ip-dialog-title" id="clear-title" data-i18n="clearTitle">Start a new sheet?</h2>
+        <p class="m-0" data-i18n="clearBody">What you wrote on this one goes away.</p>
+        <div class="ip-dialog-actions">
+          <button class="ip-btn" type="button" data-close data-i18n="keep">Keep writing</button>
+          <button class="ip-btn ip-btn-primary" type="button" data-confirm-clear data-i18n="clearYes">New sheet</button>
+        </div>
+      </dialog>
+
+      <footer class="ip-hint flex flex-wrap justify-between gap-2 text-sm">
+        <span data-i18n="footer">Made with inkpaperUI. Nothing you write leaves your browser.</span>
+        <span>Apache-2.0</span>
+      </footer>
+    </main>
+    <img class="fc-print" alt="" data-print-image />
+    <script type="module" src="/src/faichun.ts"></script>
+  </body>
+</html>
