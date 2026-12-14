@@ -68,7 +68,7 @@ The demo lives in `demo/`: `index.html` and `faichun.html`, with their scripts i
 ```bash
 npm install
 npm run demo    # http://localhost:5395, 揮春 at /faichun.html
-npm test        # icons up to date, no raw colours outside tokens.css
+npm test        # icons up to date, no raw colours outside tokens.css, text contrast
 npm run build
 ```
 
