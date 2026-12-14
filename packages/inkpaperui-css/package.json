@@ -30,7 +30,7 @@
     "ink"
   ],
   "scripts": {
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs && node scripts/contrast.mjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"
