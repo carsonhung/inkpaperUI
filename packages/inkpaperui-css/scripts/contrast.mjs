@@ -1,8 +1,9 @@
 /** Text contrast of every pen on every board, from the base colours in tokens.css.
     Main text (--color-ip-ink) must reach 4.5:1 on both paper colours of every surface.
-    Soft text (--color-ip-ink-soft) is checked for lamp black, the default pen.
-    Pairs listed in KNOWN are below 4.5:1 today (all on kraft, the darkest sheet); each has a
-    floor so it cannot get worse, and must be removed from the list once it passes.
+    Soft text (--color-ip-ink-soft) is checked for lamp black, the default pen, using a
+    surface's own soft colour where it sets one for lamp (kraft does).
+    A pair that cannot reach 4.5:1 yet can be listed in KNOWN with a floor, so it cannot get
+    worse; it must be removed from the list once it passes.
     Grain is not measured here: tiles are noise drawn by the browser. Keep dark grain layers at
     low alpha and check new textures in the demo. */
 import { readFileSync } from 'node:fs';
@@ -12,17 +13,8 @@ import { fileURLToPath } from 'node:url';
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'tokens.css'), 'utf8');
 
 const MIN = 4.5;
-/** Pairs under 4.5:1 today. The number is the floor each must stay above. */
-const KNOWN = {
-  'gold ink on kraft paper-deep': 4.25,
-  'crayon ink on kraft paper-deep': 4.45,
-  'chalk ink on kraft paper-deep': 4.4,
-  'pencil ink on kraft paper-deep': 4.45,
-  'fire ink on kraft paper-deep': 4.45,
-  'bricks ink on kraft paper-deep': 4.35,
-  'soft lamp text on kraft paper': 4,
-  'soft lamp text on kraft paper-deep': 3.5,
-};
+/** Pairs allowed under 4.5:1, each with the floor it must stay above. None today. */
+const KNOWN = {};
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const luminance = (hex) => {
@@ -37,7 +29,7 @@ const ratio = (a, b) => {
 /** Blocks like `[data-ip-surface="kraft"] { … }`, as name → { token: #hex }. */
 const blocks = (attr) => {
   const found = {};
-  for (const [, name, body] of css.matchAll(new RegExp(`\\[${attr}="([a-z]+)"\\] \\{([\\s\\S]*?)\\n  \\}`, 'g'))) {
+  for (const [, name, body] of css.matchAll(new RegExp(`^  \\[${attr}="([a-z]+)"\\] \\{([\\s\\S]*?)\\n  \\}`, 'gm'))) {
     found[name] = Object.fromEntries([...body.matchAll(/(--color-ip-[a-z-]+): (#[0-9a-f]{6})\b/g)].map(([, k, v]) => [k, v]));
   }
   return found;
@@ -48,6 +40,11 @@ if (Object.keys(surfaces).length < 40 || Object.keys(inks).length < 30) {
   console.error('contrast: could not read the surface and ink blocks from tokens.css');
   process.exit(1);
 }
+
+/** A surface may darken lamp's soft text: `[data-ip-surface="x"][data-ip-ink="lamp"] { … }`. */
+const softOn = Object.fromEntries(
+  [...css.matchAll(/\[data-ip-surface="([a-z]+)"\]\[data-ip-ink="lamp"\] \{\s*--color-ip-ink-soft: (#[0-9a-f]{6})/g)].map(([, name, hex]) => [name, hex]),
+);
 
 const problems = [];
 let pairs = 0;
@@ -63,7 +60,8 @@ for (const [surface, board] of Object.entries(surfaces)) {
   for (const paper of ['--color-ip-paper', '--color-ip-paper-deep']) {
     const sheet = `${surface} ${paper.slice(11)}`;
     for (const [ink, pen] of Object.entries(inks)) judge(`${ink} ink on ${sheet}`, ratio(pen['--color-ip-ink'], board[paper]));
-    judge(`soft lamp text on ${sheet}`, ratio(inks.lamp['--color-ip-ink-soft'], board[paper]));
+    const soft = softOn[surface] ?? inks.lamp['--color-ip-ink-soft'];
+    judge(`soft lamp text on ${sheet}`, ratio(soft, board[paper]));
   }
 }
 
@@ -73,4 +71,4 @@ if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`${pairs} ink and board pairs checked: ${pairs - seen.size} reach ${MIN}:1, ${seen.size} known exceptions on kraft hold their floor.`);
+console.log(`${pairs} ink and board pairs checked: ${pairs - seen.size} reach ${MIN}:1, ${seen.size} known exceptions.`);

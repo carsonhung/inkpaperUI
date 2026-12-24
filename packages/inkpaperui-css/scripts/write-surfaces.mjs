@@ -806,7 +806,7 @@ const themes = `
   /* Kraft wrap: a mottled brown sheet. */
   [data-ip-surface="kraft"] {
     --color-ip-paper: #d8c4a2;
-    --color-ip-paper-deep: #cbb892;${kraftFill}
+    --color-ip-paper-deep: #d1be99;${kraftFill}
   }
 
   /* 格仔簿: a cool exercise-book grid. The lines stay light so they sit behind the type. */
@@ -1525,6 +1525,13 @@ const inks = `
     --ip-shape-b: 4px 2px 4px 2px;
     --ip-shape-c: 2px 4px 2px 4px;
     --ip-scribble: ${snowStroke};
+  }
+
+  /* Kraft is the darkest sheet, so lamp black's soft grey would fall under 4.5:1 on it.
+     Other pens keep their own soft colour. */
+  [data-ip-surface="kraft"]:not([data-ip-ink]),
+  [data-ip-surface="kraft"][data-ip-ink="lamp"] {
+    --color-ip-ink-soft: #4f4b46;
   }
 
   /* Set on the ink element. A var() on :root is substituted there, so buttons would keep the lamp corners. */
