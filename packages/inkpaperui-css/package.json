@@ -1,6 +1,6 @@
 {
   "name": "inkpaperui-css",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tailwind CSS v4 line-art UI: ink-outlined buttons, cards, tabs, switches, checkboxes, progress bars, inputs, badges, alerts, tooltips and dialogs on warm paper.",
   "license": "Apache-2.0",
   "repository": {
